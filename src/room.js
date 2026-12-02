@@ -18,7 +18,11 @@ export class Room extends DurableObject {
     super(ctx, env);
     this.env = env;
     this.room = null;
-    ctx.blockConcurrencyWhile(async () => { this.room = (await ctx.storage.get('room')) ?? null; });
+    ctx.blockConcurrencyWhile(async () => {
+      this.room = (await ctx.storage.get('room')) ?? null;
+      // 채팅은 방 상태와 따로 SQLite 표에 쌓는다. 판(epoch)마다 전부 보관하고, 판당 1000개를 넘으면 오래된 것부터 지운다.
+      ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS chat (id INTEGER PRIMARY KEY AUTOINCREMENT, epoch INTEGER NOT NULL, seat INTEGER NOT NULL, name TEXT NOT NULL, text TEXT NOT NULL, at INTEGER NOT NULL)');
+    });
   }
 
   async save() { await this.ctx.storage.put('room', this.room); }
@@ -48,7 +52,7 @@ export class Room extends DurableObject {
       const body = await req.json().catch(() => ({}));
       const name = cleanName(body.name) || '여행자';
       const seat = { name, token: token(), ai: false, left: false };
-      this.room = { code: body.code, created: Date.now(), host: 0, status: 'lobby', settings: this.cleanSettings(body.settings), seats: [seat], g: null, deadline: 0, turnKey: '', last: null, ended: '', chat: [] };
+      this.room = { code: body.code, created: Date.now(), host: 0, status: 'lobby', settings: this.cleanSettings(body.settings), seats: [seat], g: null, deadline: 0, turnKey: '', last: null, ended: '', chatEpoch: 0 };
       await this.save();
       return json({ code: this.room.code, seat: 0, token: seat.token });
     }
@@ -77,6 +81,7 @@ export class Room extends DurableObject {
       this.room.seats[seatIndex].offAt = 0;
       await this.save();
       this.sendTo(pair[1], seatIndex);
+      this.sendChatLog(pair[1]);
       this.broadcast(pair[1]);
       await this.schedule();
       return new Response(null, { status: 101, webSocket: pair[0] });
@@ -91,7 +96,7 @@ export class Room extends DurableObject {
   snapshot(seat) {
     const r = this.room;
     const room = {
-      code: r.code, status: r.status, host: r.host, you: seat, ended: r.ended, levels: this.levels(), chat: r.chat ?? [],
+      code: r.code, status: r.status, host: r.host, you: seat, ended: r.ended, levels: this.levels(), chatEpoch: r.chatEpoch ?? 0,
       settings: r.settings,
       seats: r.seats.map((s, i) => ({ name: s.name, ai: s.ai, left: s.left, online: s.ai || this.online(i) })),
     };
@@ -106,6 +111,11 @@ export class Room extends DurableObject {
   }
   sendTo(ws, seat) { try { ws.send(JSON.stringify(this.snapshot(seat))); } catch { } }
   broadcast(except) { for (const ws of this.ctx.getWebSockets()) if (ws !== except) this.sendTo(ws, this.seatOf(ws)); }
+  chatLog() {
+    const epoch = this.room.chatEpoch ?? 0;
+    return this.ctx.storage.sql.exec('SELECT seat, name, text, at FROM chat WHERE epoch = ? ORDER BY id', epoch).toArray();
+  }
+  sendChatLog(ws) { try { ws.send(JSON.stringify({ t: 'chatlog', epoch: this.room.chatEpoch ?? 0, list: this.chatLog() })); } catch { } }
   error(ws, text) { try { ws.send(JSON.stringify({ t: 'error', text })); } catch { } }
 
   // 차례가 바뀌면 시계를 새로 맞추고, AI 차례·시간 초과·접속 끊김을 알람으로 처리한다.
@@ -201,13 +211,14 @@ export class Room extends DurableObject {
           this.lastChat ??= new Map();
           if (Date.now() - (this.lastChat.get(seat) ?? 0) < 600) return;
           this.lastChat.set(seat, Date.now());
-          const line = { seat, name: me.name, text, at: Date.now() };
-          (r.chat ??= []).push(line); if (r.chat.length > 60) r.chat.splice(0, r.chat.length - 60);
-          await this.save();
-          const out = JSON.stringify({ t: 'chat', m: line });
+          const epoch = r.chatEpoch ?? 0, line = { seat, name: me.name, text, at: Date.now() };
+          this.ctx.storage.sql.exec('INSERT INTO chat (epoch, seat, name, text, at) VALUES (?, ?, ?, ?, ?)', epoch, seat, line.name, text, line.at);
+          this.ctx.storage.sql.exec('DELETE FROM chat WHERE epoch = ? AND id NOT IN (SELECT id FROM chat WHERE epoch = ? ORDER BY id DESC LIMIT 1000)', epoch, epoch);
+          const out = JSON.stringify({ t: 'chat', epoch, m: line });
           for (const w of this.ctx.getWebSockets()) { try { w.send(out); } catch { } }
           return;
         }
+        case 'chatlog': this.sendChatLog(ws); return;
         case 'settings':
           if (!host || r.status !== 'lobby') return;
           r.settings = this.cleanSettings({ ...r.settings, ...m.settings }, r.settings);
@@ -221,8 +232,12 @@ export class Room extends DurableObject {
           if (!host || (r.status !== 'finished' && r.status !== 'ended')) return;
           r.seats = r.seats.filter(s => !s.ai && !s.left);
           r.host = 0; r.status = 'lobby'; r.g = null; r.deadline = 0; r.last = null; r.ended = '';
+          r.chatEpoch = (r.chatEpoch ?? 0) + 1;
+          this.ctx.storage.sql.exec('DELETE FROM chat WHERE epoch < ?', r.chatEpoch);
           if (r.settings.count < r.seats.length) r.settings.count = r.seats.length;
-          await this.ctx.storage.deleteAlarm(); await this.save(); this.broadcast(); return;
+          await this.ctx.storage.deleteAlarm(); await this.save(); this.broadcast();
+          for (const w of this.ctx.getWebSockets()) this.sendChatLog(w);
+          return;
         case 'act': {
           if (r.status !== 'playing' || !r.g) return;
           if (r.g.active !== seat) { this.error(ws, '지금은 내 차례가 아닙니다.'); this.sendTo(ws, seat); return; }

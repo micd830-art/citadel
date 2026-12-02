@@ -334,9 +334,10 @@ var CitadelsUI;
     function netSend(m) { if (net?.ws?.readyState === 1) net.ws.send(JSON.stringify(m)); else flash('연결이 끊겼습니다 · 다시 연결 중'); }
     function onNet(m) {
         if (m.t === 'error') { flash(m.text); return; }
-        if (m.t === 'chat') { chat = [...chat, { ...m.m, rt: Date.now() }].slice(-60); renderChat(); clearTimeout(tickT); tickT = setTimeout(renderChat, 10100); return; }
+        if (m.t === 'chatlog') { const live = chat.filter(x => x.rt && Date.now() - x.rt < 10000); chat = m.list.map(x => ({ ...x, rt: live.find(y => y.at === x.at && y.seat === x.seat)?.rt ?? 0 })); renderChat(); return; }
+        if (m.t === 'chat') { chat = [...chat, { ...m.m, rt: Date.now() }].slice(-1000); renderChat(); clearTimeout(tickT); tickT = setTimeout(renderChat, 10100); return; }
         if (m.t !== 'snap') return;
-        net.room = m.room; ME = m.room.you; if (m.room.chat && chat.length < m.room.chat.length) chat = m.room.chat.map(x => ({ ...x, rt: 0 }));
+        net.room = m.room; ME = m.room.you;
         if (!m.view) { if (scene !== 'home') { scene = 'lobby'; g = null; } render(); return; }
         const old = scene === 'game' && g ? g : null, snap = old ? snapshot() : null;
         g = m.view; scene = 'game';
@@ -371,8 +372,9 @@ var CitadelsUI;
     function chatPanel() {
         if (mode !== 'online' || !net) return '';
         const now = Date.now(), fresh = chat.filter(x => x.rt && now - x.rt < 10000).slice(-4);
+        const hhmm = (t) => { const d = new Date(t); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
         const line = (x) => `<b>${esc(x.name)}</b> ${esc(x.text)}`;
-        return `<aside class="chat${chatOpen ? ' open' : ''}" aria-label="채팅">${chatOpen ? `<ol class="clog" id="clog">${chat.map(x => `<li class="${x.seat === ME ? 'mine' : ''}">${line(x)}</li>`).join('') || '<li class="none">아직 대화가 없습니다. 인사를 건네 보세요.</li>'}</ol>` : ''}${window.innerWidth < 760 && !chatOpen ? `<form class="cbar compact" id="chatform"><button type="button" class="cbtn" data-action="chat" aria-expanded="false">채팅</button></form>` : `<form class="cbar" id="chatform"><button type="button" class="cbtn" data-action="chat" aria-expanded="${chatOpen}">${chatOpen ? '접기' : '기록'}</button><input id="chatin" maxlength="200" autocomplete="off" placeholder="채팅 입력 후 Enter" aria-label="채팅 메시지"></form>`}${!chatOpen && fresh.length ? `<ol class="ctick" aria-live="polite">${fresh.map(x => `<li style="animation-delay:-${((now - x.rt) / 1000).toFixed(2)}s">${line(x)}</li>`).join('')}</ol>` : ''}</aside>`;
+        return `<aside class="chat${chatOpen ? ' open' : ''}" aria-label="채팅">${chatOpen ? `<div class="clog"><p class="chd">이번 판 대화 ${chat.length}개</p><ol id="clog">${chat.map(x => `<li class="${x.seat === ME ? 'mine' : ''}"><time>${hhmm(x.at)}</time>${line(x)}</li>`).join('') || '<li class="none">아직 대화가 없습니다. 인사를 건네 보세요.</li>'}</ol></div>` : ''}${window.innerWidth < 760 && !chatOpen ? `<form class="cbar compact" id="chatform"><button type="button" class="cbtn" data-action="chat" aria-expanded="false">채팅</button></form>` : `<form class="cbar" id="chatform"><button type="button" class="cbtn" data-action="chat" aria-expanded="${chatOpen}">${chatOpen ? '접기' : '채팅'}</button><input id="chatin" maxlength="200" autocomplete="off" placeholder="채팅 입력 후 Enter" aria-label="채팅 메시지"></form>`}${!chatOpen && fresh.length ? `<ol class="ctick" aria-live="polite">${fresh.map(x => `<li style="animation-delay:-${((now - x.rt) / 1000).toFixed(2)}s">${line(x)}</li>`).join('')}</ol>` : ''}</aside>`;
     }
     function lobby() {
         const r = net?.room, s = r?.settings;
@@ -706,7 +708,7 @@ ${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>�
         if (t === 'rset') { const k = el.dataset.key, raw = el.dataset.v; netSend({ t: 'settings', settings: { [k]: k === 'level' ? raw : Number(raw) } }); return; }
         if (t === 'rstart') { netSend({ t: 'start' }); return; }
         if (t === 'rmatch') { netSend({ t: 'rematch' }); return; }
-        if (t === 'chat') { chatOpen = !chatOpen; unread = 0; renderChat(); if (chatOpen) document.getElementById('chatin')?.focus(); return; }
+        if (t === 'chat') { chatOpen = !chatOpen; unread = 0; if (chatOpen) netSend({ t: 'chatlog' }); renderChat(); if (chatOpen) document.getElementById('chatin')?.focus(); return; }
         if (t === 'resume') {
             const x = read(STORE);
             if (!x?.g) return;
