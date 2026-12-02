@@ -12,7 +12,7 @@ var CitadelsUI;
     let confirmAction = null, modal = '', soundCtx = null, toast = '', toastId = null, scene = 'home';
     let settings = { count: 4, goal: 8, goalMode: 'edition2016', seconds: 90, level: 'normal', extra: false, roleMode: 'classic', roleIds: [1, 2, 3, 4, 5, 6, 7, 8, 9], districtMode: 'classic', districtIds: [...C.classicUniqueIds], ...(read(PREF)?.settings ?? {}) };
     settings.districtIds = (settings.districtIds ?? []).filter(id => C.uniqueIds.includes(id));
-    let ME = 0, mode = 'local', net = null, joinCode = '', netError = '', chat = [], chatOpen = false, unread = 0;
+    let ME = 0, mode = 'local', net = null, joinCode = '', netError = '', chat = [], chatOpen = false, unread = 0, tickT = null;
     const ONLINE = typeof window !== 'undefined' && window.CITADEL_ONLINE === true;
     const hc = (p) => p.handCount ?? p.hand.length;
     const dc = (s) => s.deckCount ?? s.deck.length;
@@ -334,9 +334,9 @@ var CitadelsUI;
     function netSend(m) { if (net?.ws?.readyState === 1) net.ws.send(JSON.stringify(m)); else flash('연결이 끊겼습니다 · 다시 연결 중'); }
     function onNet(m) {
         if (m.t === 'error') { flash(m.text); return; }
-        if (m.t === 'chat') { chat = [...chat, m.m].slice(-60); if (!chatOpen && m.m.seat !== ME) unread++; if (!chatOpen && m.m.seat !== ME) flash(`${m.m.name}: ${m.m.text}`.slice(0, 60)); renderChat(); return; }
+        if (m.t === 'chat') { chat = [...chat, { ...m.m, rt: Date.now() }].slice(-60); renderChat(); clearTimeout(tickT); tickT = setTimeout(renderChat, 10100); return; }
         if (m.t !== 'snap') return;
-        net.room = m.room; ME = m.room.you; if (m.room.chat && chat.length <= m.room.chat.length) chat = m.room.chat;
+        net.room = m.room; ME = m.room.you; if (m.room.chat && chat.length < m.room.chat.length) chat = m.room.chat.map(x => ({ ...x, rt: 0 }));
         if (!m.view) { if (scene !== 'home') { scene = 'lobby'; g = null; } render(); return; }
         const old = scene === 'game' && g ? g : null, snap = old ? snapshot() : null;
         g = m.view; scene = 'game';
@@ -366,9 +366,13 @@ var CitadelsUI;
         const rooms = Object.entries(savedRooms()).sort((a, b) => b[1].at - a[1].at).slice(0, 3);
         return `<div class="online"><div class="go2">${btn('방 만들기', 'netcreate', undefined, 'gold')}</div><form class="joinf" id="joinform"><input id="joincode" class="codein" maxlength="5" autocomplete="off" placeholder="방 코드" value="${esc(joinCode)}" aria-label="방 코드"><button class="btn line dark" type="submit">코드로 들어가기</button></form>${rooms.length ? `<div class="back">${rooms.map(([c]) => btn(`방 ${esc(c)} 다시 들어가기`, 'netresume', undefined, 'line dark').replace('data-action="netresume"', `data-action="netresume" data-code="${esc(c)}"`)).join('')}</div>` : ''}${netError ? `<p class="notice" role="alert">${esc(netError)}</p>` : ''}</div>`;
     }
+    // 채팅: 왼쪽 아래 반투명 막대. 새 메시지는 막대 오른쪽 띠에 한 줄로 흘렀다가 사라지고(클릭은 통과),
+    // 지난 대화는 '기록'을 눌렀을 때만 위로 펼친다. 게임 화면 아래에 띠만큼 자리를 비워 두어 판을 가리지 않는다.
     function chatPanel() {
         if (mode !== 'online' || !net) return '';
-        return `<aside class="chat${chatOpen ? ' open' : ''}" aria-label="채팅">${chatOpen ? `<div class="chead"><b class="serif">테이블 이야기</b>${btn('닫기', 'chat', undefined, 'tab')}</div><ol class="clog" id="clog">${chat.map(x => `<li class="${x.seat === ME ? 'mine' : ''}"><b>${esc(x.name)}</b><span>${esc(x.text)}</span></li>`).join('') || '<li class="none">아직 대화가 없습니다. 인사를 건네 보세요.</li>'}</ol><form class="cform" id="chatform"><input id="chatin" maxlength="200" autocomplete="off" placeholder="메시지 입력" aria-label="채팅 메시지"><button class="btn" type="submit">보내기</button></form>` : `<button class="ctoggle btn" data-action="chat">채팅${unread ? ` <i class="badge">${unread}</i>` : ''}</button>`}</aside>`;
+        const now = Date.now(), fresh = chat.filter(x => x.rt && now - x.rt < 10000).slice(-4);
+        const line = (x) => `<b>${esc(x.name)}</b> ${esc(x.text)}`;
+        return `<aside class="chat${chatOpen ? ' open' : ''}" aria-label="채팅">${chatOpen ? `<ol class="clog" id="clog">${chat.map(x => `<li class="${x.seat === ME ? 'mine' : ''}">${line(x)}</li>`).join('') || '<li class="none">아직 대화가 없습니다. 인사를 건네 보세요.</li>'}</ol>` : ''}${window.innerWidth < 760 && !chatOpen ? `<form class="cbar compact" id="chatform"><button type="button" class="cbtn" data-action="chat" aria-expanded="false">채팅</button></form>` : `<form class="cbar" id="chatform"><button type="button" class="cbtn" data-action="chat" aria-expanded="${chatOpen}">${chatOpen ? '접기' : '기록'}</button><input id="chatin" maxlength="200" autocomplete="off" placeholder="채팅 입력 후 Enter" aria-label="채팅 메시지"></form>`}${!chatOpen && fresh.length ? `<ol class="ctick" aria-live="polite">${fresh.map(x => `<li style="animation-delay:-${((now - x.rt) / 1000).toFixed(2)}s">${line(x)}</li>`).join('')}</ol>` : ''}</aside>`;
     }
     function lobby() {
         const r = net?.room, s = r?.settings;
@@ -587,7 +591,7 @@ ${roleCustom}${distCustom}${setupError ? `<p class="notice" role="alert">${esc(s
 <div class="aside"><div class="out"><div class="outs">${s.faceup.map(r => roleCard(r, { size: 'xs', muted: true })).join('') || '<span class="empty">없음</span>'}</div><span>공개 제외</span></div><div class="out"><div class="outs">${back('role', 'mini tilt')}</div><span>비공개 제외</span></div>${log.length ? `<ol class="log" aria-label="최근 기록">${log.slice(0, 6).map(x => `<li><b>${esc(x.who)}</b> ${esc(x.t)}</li>`).join('')}</ol>` : ''}</div></div>
 <div class="me">${mySeat(a)}<div class="city${mine ? ' can' : ''}" id="drop-city"><span class="lab2">내 도시 ${C.citySize(p)} / ${s.settings.goal}${mine ? ' · 손패를 끌어 놓아도 됩니다' : ''}</span><div class="row" data-k="city-${ME}">${p.city.map(c => card(c, { size: 'sm' })).join('') || '<span class="empty big">아직 빈 땅입니다</span>'}</div></div>
 <div class="hand" data-k="hand-${ME}"><span class="lab2">내 손패 ${p.hand.length}장${replacing ? ' · 바꿀 카드를 고르세요' : ''}</span>${handFan(p, a, mine)}</div></div>
-${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>시계가 멈췄습니다.</p>' + btn('계속하기', 'pause', undefined, 'ink') + '</div>' : ''}</div></div>`;
+${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>시계가 멈췄습니다.</p>' + btn('계속하기', 'pause', undefined, 'ink') + '</div>' : ''}${chatPanel()}</div></div>`;
     }
     function result() {
         const sc = scoresNow(), w = sc.filter(x => x.place === 1), top = w[0], second = sc.find(x => x.place > 1);
@@ -649,7 +653,8 @@ ${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>�
         const y = window.scrollY;
         const ci = document.getElementById('chatin'), cv = ci?.value ?? '', cf = document.activeElement === ci;
         const ji = document.getElementById('joincode'); if (ji) joinCode = ji.value;
-        root.innerHTML = (scene === 'home' ? home() : scene === 'lobby' || !g ? lobby() : g.phase === 'finished' || (mode === 'online' && net?.room?.status === 'ended') ? result() : table()) + dialog() + chatPanel();
+        const inTable = scene === 'game' && g && !(g.phase === 'finished' || (mode === 'online' && net?.room?.status === 'ended'));
+        root.innerHTML = (scene === 'home' ? home() : scene === 'lobby' || !g ? lobby() : !inTable ? result() : table()) + dialog() + (inTable ? '' : chatPanel());
         const ci2 = document.getElementById('chatin'); if (ci2) { ci2.value = cv; if (cf) ci2.focus(); }
         const lg = document.getElementById('clog'); if (lg) lg.scrollTop = lg.scrollHeight;
         if (scene === 'game') {
@@ -701,7 +706,7 @@ ${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>�
         if (t === 'rset') { const k = el.dataset.key, raw = el.dataset.v; netSend({ t: 'settings', settings: { [k]: k === 'level' ? raw : Number(raw) } }); return; }
         if (t === 'rstart') { netSend({ t: 'start' }); return; }
         if (t === 'rmatch') { netSend({ t: 'rematch' }); return; }
-        if (t === 'chat') { chatOpen = !chatOpen; unread = 0; render(); if (chatOpen) document.getElementById('chatin')?.focus(); return; }
+        if (t === 'chat') { chatOpen = !chatOpen; unread = 0; renderChat(); if (chatOpen) document.getElementById('chatin')?.focus(); return; }
         if (t === 'resume') {
             const x = read(STORE);
             if (!x?.g) return;
@@ -752,6 +757,13 @@ ${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>�
         }
         if (t === 'redraw-submit') { if (replaceIds.size) request({ type: 'redraw', ids: [...replaceIds] }); return; }
         request({ type: t, value: v });
+    });
+    window.addEventListener('keydown', e => {
+        if (mode !== 'online' || !net) return;
+        const ci = document.getElementById('chatin');
+        if (!ci) return;
+        if (e.key === 'Enter' && document.activeElement === document.body && !modal) { e.preventDefault(); ci.focus(); }
+        else if (e.key === 'Escape' && (document.activeElement === ci || chatOpen)) { ci.blur(); if (chatOpen) { chatOpen = false; renderChat(); } }
     });
     let rz = null;
     window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (scene === 'game' && !modal) render(); }, 150); });
