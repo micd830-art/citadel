@@ -17,7 +17,7 @@ TYPE: Gowun Batang for names and headings, IBM Plex Sans KR for rules text, Nanu
 */
 :root{color-scheme:dark;--ink:#2E2118;--cream:#F1E4C5;--soft:#E3D3B0;--gold:#F4D27A;--plate:#E6D2A8;--edge:#9C7C52}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:#2A1C12;color:var(--ink);font:15px/1.5 'IBM Plex Sans KR','Malgun Gothic',sans-serif;overflow-x:clip}
+html,body{margin:0;background:#2A1C12;color:var(--ink);font:15px/1.5 'IBM Plex Sans KR','Malgun Gothic',sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
 button{font:inherit;color:inherit}
 .serif{font-family:'Gowun Batang','Batang',serif}
 .pen{font-family:'Nanum Pen Script',cursive}
@@ -39,8 +39,8 @@ button.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .card .pic.fit::before{content:'';position:absolute;inset:-10px;background:var(--bg) center/cover;filter:blur(6px) brightness(.8) saturate(.85)}
 .card .pic.fit img{position:relative;object-fit:contain}
 .card.rc .pic img,.card.top .pic img{object-position:50% 0%}
-.card .nm{font-family:'Gowun Batang',serif;font-weight:700;line-height:1.15;word-break:keep-all;padding:0 3px}
-.card small{color:#5B4733;line-height:1.3;padding:0 6px}
+.card .nm{font-family:'Gowun Batang',serif;font-weight:700;line-height:1.15;word-break:keep-all;overflow-wrap:anywhere;padding:0 3px}
+.card small{color:#5B4733;line-height:1.35;padding:0 6px;word-break:keep-all;overflow-wrap:anywhere}
 .card .stripe{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--k)}
 .card .pips{position:absolute;top:4px;left:4px;display:flex;flex-direction:column;z-index:1}
 .card .pips .coin{width:18px;height:18px;margin-bottom:-8px}
@@ -48,7 +48,7 @@ button.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .card .seal{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;color:#FFF8E6;border:2px solid #F3E7CC;display:grid;place-items:center;font:700 14px 'Gowun Batang',serif;z-index:1}
 .card .tag{position:absolute;top:6px;right:6px;font:600 11px 'IBM Plex Sans KR';font-style:normal;background:#3A2A1E;color:#FFF3D6;padding:1px 6px;border-radius:3px;z-index:1}
 .card.muted{filter:saturate(.55) brightness(.86)}
-.card.sel{translate:0 -22px!important;box-shadow:0 0 0 3px var(--gold),0 14px 24px rgba(0,0,0,.45)}
+.card.sel{translate:0 -12px!important;box-shadow:0 0 0 3px var(--gold),0 14px 24px rgba(0,0,0,.45)}
 .card.glow{box-shadow:0 0 0 3px var(--gold),0 20px 40px rgba(0,0,0,.45)}
 /* sizes */
 .card.xs{width:44px;height:62px;border-radius:4px;box-shadow:1px 1px 0 #D2C3A2,2px 2px 0 #978462,3px 4px 5px rgba(0,0,0,.35)}
@@ -206,8 +206,8 @@ button.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .grp small{width:100%;color:var(--soft);font-size:12.5px}
 .grp.scroll{max-height:150px;overflow:auto}
 .grp .btn{min-height:40px;font-size:13px;padding:0 12px}
-.cards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:4px 0 8px}
-.fanrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding-top:8px}
+.cards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:18px 0 8px}
+.fanrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding-top:22px}
 .fanrow .card.lg{width:132px;min-height:206px}.fanrow .card.lg .pic{height:112px}.fanrow .card.lg .nm{font-size:17px;padding-top:6px}.fanrow .card.lg small{font-size:11.5px}
 .fanrow .card:nth-child(odd){rotate:-1.5deg}.fanrow .card:nth-child(even){rotate:1.5deg}
 .res2{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
@@ -247,11 +247,12 @@ button.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .city.can{box-shadow:inset 0 0 0 1.5px dashed rgba(241,228,197,.0)}
 .city.drop{background:rgba(244,210,122,.14);box-shadow:inset 0 0 0 2px rgba(244,210,122,.6)}
 .city .row{display:flex;gap:10px;flex-wrap:wrap}
-.hand{position:relative;display:flex;flex-direction:column;align-self:stretch;justify-content:flex-end;gap:8px;min-height:270px;padding:30px 0 16px}
-.hand .lab2{position:absolute;top:0;left:6px}
+.hand{position:relative;display:flex;flex-direction:column;align-self:stretch;justify-content:flex-end;gap:4px;min-height:0;padding:0 0 18px}
+.hand .lab2{position:static;padding-left:6px}
 .fan{position:relative;height:214px;margin:0 auto;max-width:100%}
-.handgrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding-top:6px}
-.handgrid .card.sel{translate:0 -6px!important}
+.handgrid{display:flex;flex-wrap:wrap;gap:12px 10px;justify-content:center;padding-top:18px}
+.handgrid .card.sel{translate:0 -10px!important}
+.handgrid .card:hover{translate:0 -6px}
 .fan .card{position:absolute;bottom:0;rotate:var(--r);translate:0 var(--y);transform-origin:50% 120%}
 .fan .card:hover{translate:0 calc(var(--y) - 14px);z-index:5}
 .fan .card.sel{translate:0 calc(var(--y) - 30px)!important;z-index:6}
@@ -453,21 +454,21 @@ button.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 var Citadels;
 (function (Citadels) {
     Citadels.kinds = { noble: '귀족', faith: '종교', trade: '상업', military: '군사', unique: '특수' };
-    Citadels.roles = [['', ''], ['암살자', '직업 하나를 지정해 이번 라운드의 행동을 막습니다.'], ['도둑', '직업을 지정하고 공개 시 그 플레이어의 금화를 가져옵니다.'], ['마술사', '상대와 손패를 바꾸거나 원하는 카드를 덱과 교환합니다.'], ['왕', '왕관을 받고 귀족 건물마다 금화 1개를 받습니다.'], ['주교', '공개 후 장군의 공격을 막고 종교 건물 수입을 받습니다.'], ['상인', '추가 금화 1개와 상업 건물 수입을 받습니다.'], ['건축가', '추가 카드 2장, 이번 턴 최대 3개 건설.'], ['장군', '군사 건물 수입과 건물 하나를 비용−1 금화로 제거하는 능력.'], ['예술가', '금화 1개로 건물 하나의 가치를 높입니다. 턴당 최대 2개.']];
+    Citadels.roles = [['', ''], ['암살자', '직업 하나를 지목합니다. 그 직업은 이번 라운드 차례를 건너뜁니다.'], ['도둑', '직업 하나를 지목합니다. 그 직업이 공개되면 금화를 모두 가져옵니다.'], ['마술사', '상대와 손패를 통째로 바꾸거나, 원하는 만큼 덱과 바꿉니다.'], ['왕', '왕관을 가져오고, 귀족 건물마다 금화 1개를 받습니다.'], ['주교', '종교 건물마다 금화 1개를 받습니다. 8번 직업이 내 건물을 건드리지 못합니다.'], ['상인', '상업 건물마다 금화 1개를 받고, 금화 1개를 더 받습니다.'], ['건축가', '카드 2장을 더 받고, 이번 차례에 3채까지 짓습니다.'], ['장군', '군사 건물마다 금화 1개를 받습니다. (비용−1)금화로 건물 하나를 파괴합니다.'], ['예술가', '금화 1개씩 내고 내 건물을 2채까지 장식해 가치를 1씩 올립니다.']];
     // Stable IDs 1–9 retain compatibility with old saved games; new IDs are not ranks.
-    Citadels.roles.push(['귀족', '왕관을 받고 귀족 건물마다 카드 1장 획득.'], ['연금술사', '턴 종료 시 건설에 지불한 금화 환급.'], ['무역상', '상업 건물 수입, 상업 건설은 횟수 제한에서 제외.'], ['항해사', '금화 4개 또는 카드 4장 획득. 건설 불가.'], ['학자', '카드 최대 7장 중 1장 선택, 나머지는 덱에 섞음. 최대 2개 건설.'], ['여왕', '공개된 4번 직업의 이웃이면 금화 3개 획득.'], ['원수', '군사 건물 수입, 비용 3 이하의 상대 건물을 구입해 가져옴.']);
-    Citadels.roles.push(['수도원장', '종교 건물 수만큼 금화와 카드를 선택하고 가장 부유한 상대에게서 금화 1개를 받음.'], ['외교관', '군사 건물 수입, 상대 건물과 교환하며 높은 가치의 차액을 지불.'], ['세금징수원', '건설 시 남은 금화에서 세금 1개를 적립. 자신의 턴에 징수.']);
-    Citadels.roles.push(['스파이', '상대와 건물 유형을 지정해 손패를 확인하고 일치하는 카드 수만큼 카드와 금화를 얻음.'], ['마법사', '상대 손패를 확인해 카드 1장을 가져오거나 즉시 건설. 이번 턴 중복 건설 가능.'], ['예언자', '다른 플레이어마다 무작위 카드 1장을 가져온 뒤 각자 1장씩 돌려줌. 최대 2개 건설.'], ['추기경', '종교 건물 수입은 카드. 부족한 건설 금화를 한 상대에게서 카드로 교환.']);
-    Citadels.roles.push(['마녀', '자원 획득 후 직업 하나를 지정해 그 직업의 행동을 대신 수행.'], ['치안판사', '영장 3개를 배치하고 진짜 영장 대상의 첫 유료 건물을 몰수할 수 있음.'], ['협박범', '협박 표식 2개를 배치하고 뇌물 또는 공개 여부를 선택.'], ['황제', '귀족 건물 수입과 왕관 양도. 새 왕관 소유자에게서 자원 하나 획득.']);
+    Citadels.roles.push(['귀족', '왕관을 가져오고, 귀족 건물마다 카드 1장을 받습니다.'], ['연금술사', '차례가 끝나면 이번에 건물을 짓느라 낸 금화를 모두 돌려받습니다.'], ['무역상', '상업 건물마다 금화 1개를 받습니다. 상업 건물은 몇 채든 지을 수 있습니다.'], ['항해사', '금화 4개나 카드 4장을 더 받습니다. 이번 차례에는 짓지 못합니다.'], ['학자', '덱에서 7장을 보고 1장을 갖습니다. 이번 차례에 2채까지 짓습니다.'], ['여왕', '4번 직업을 공개한 사람의 바로 옆자리면 금화 3개를 받습니다.'], ['원수', '군사 건물마다 금화 1개를 받습니다. 남의 비용 3 이하 건물을 사서 가져옵니다.']);
+    Citadels.roles.push(['수도원장', '종교 건물 수만큼 금화나 카드를 받고, 가장 부자에게서 금화 1개를 받습니다.'], ['외교관', '군사 건물마다 금화 1개를 받습니다. 남의 건물과 맞바꾸고 차액을 냅니다.'], ['세금징수원', '누가 지을 때마다 세금 1개가 쌓이고, 내 차례에 모두 가져갑니다.']);
+    Citadels.roles.push(['스파이', '상대 손패를 보고, 고른 유형의 카드 수만큼 금화를 가져오고 카드를 뽑습니다.'], ['마법사', '상대 손패에서 1장을 골라 가져오거나 바로 짓습니다.'], ['예언자', '다른 사람마다 카드 1장을 무작위로 가져오고 1장씩 돌려줍니다. 2채까지 짓습니다.'], ['추기경', '종교 건물마다 카드 1장을 받습니다. 모자란 금화는 상대에게 카드를 주고 받습니다.']);
+    Citadels.roles.push(['마녀', '자원을 가져온 뒤 직업 하나에 마법을 걸고, 그 직업으로 차례를 이어 갑니다.'], ['치안판사', '영장 3장을 엎어 두고, 진짜 영장이 붙은 사람이 처음 짓는 건물을 몰수합니다.'], ['협박범', '협박 표식 2개를 엎어 둡니다. 뇌물을 거절하면 공개해 금화를 모두 가져옵니다.'], ['황제', '귀족 건물마다 금화 1개를 받습니다. 왕관을 남에게 주고 금화나 카드를 받습니다.']);
     Citadels.roleRanks = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 4, 6, 6, 7, 7, 9, 8, 5, 8, 9, 2, 3, 3, 5, 1, 1, 2, 4];
     Citadels.rank = (id) => Citadels.roleRanks[id] ?? 0;
     Citadels.roleGroups = Array.from({ length: 9 }, (_, i) => Citadels.roleRanks.flatMap((r, id) => r === i + 1 ? [id] : []));
     const basic = [['manor', '저택', 'noble', 3, 5, 'manor'], ['castle', '성', 'noble', 4, 4, 'castle'], ['palace', '궁전', 'noble', 5, 3, 'palace'], ['temple', '사원', 'faith', 1, 3, 'temple'], ['church', '교회', 'faith', 2, 3, 'church'], ['monastery', '수도원', 'faith', 3, 3, 'monastery'], ['cathedral', '대성당', 'faith', 5, 2, 'cathedral'], ['tavern', '선술집', 'trade', 1, 5, 'tavern'], ['market', '시장', 'trade', 2, 4, 'market'], ['post', '교역소', 'trade', 2, 3, 'post'], ['docks', '부두', 'trade', 3, 3, 'docks'], ['harbor', '항구', 'trade', 4, 3, 'harbor'], ['hall', '시청', 'trade', 5, 2, 'hall'], ['watch', '망루', 'military', 1, 3, 'watch'], ['prison', '감옥', 'military', 2, 3, 'prison'], ['battle', '훈련장', 'military', 3, 3, 'battle'], ['fortress', '요새', 'military', 5, 2, 'fortress']];
-    const unique = [['dragon', '용의 문', 6, '최종 점수 +2.'], ['factory', '공방', 5, '다른 특수 건물 건설 비용 −1.'], ['mine', '금광', 6, '자원으로 금화를 선택하면 추가 금화 1개.'], ['wall', '대성벽', 6, '다른 건물을 대상으로 하는 장군의 비용 +1.'], ['treasury', '왕실 금고', 5, '종료 시 보유 금화당 +1점.'], ['ivory', '상아탑', 5, '유일한 특수 건물이라면 +5점.'], ['keep', '보루', 3, '장군의 능력 대상으로 지정할 수 없음.'], ['library', '도서관', 6, '자원으로 카드를 선택하면 뽑은 카드 모두 유지.'], ['map', '지도실', 5, '종료 시 손패 한 장당 +1점.'], ['park', '공원', 6, '턴 종료 시 손패가 없으면 카드 2장 획득.'], ['poor', '구빈원', 4, '턴 종료 시 금화가 없으면 금화 1개 획득.'], ['statue', '동상', 3, '종료 시 왕관 소유자라면 +5점.'], ['well', '소원의 우물', 5, '종료 시 자신의 특수 건물당 +1점.'], ['basilica', '바실리카', 4, '종료 시 홀수 비용 건물당 +1점.']];
+    const unique = [['dragon', '용의 문', 6, '끝날 때 2점을 더 받습니다.'], ['factory', '공방', 5, '다른 특수 건물을 금화 1개 싸게 짓습니다.'], ['mine', '금광', 6, '자원으로 금화를 고르면 1개를 더 받습니다.'], ['wall', '대성벽', 6, '8번 직업이 이 도시의 다른 건물에 능력을 쓰려면 금화 1개를 더 내야 합니다.'], ['treasury', '왕실 금고', 5, '끝날 때 가진 금화 1개마다 1점을 더 받습니다.'], ['ivory', '상아탑', 5, '끝날 때 내 특수 건물이 이것 하나뿐이면 5점을 더 받습니다.'], ['keep', '보루', 3, '8번 직업의 능력 대상이 되지 않습니다.'], ['library', '도서관', 6, '자원으로 카드를 고르면 뽑은 카드를 모두 갖습니다.'], ['map', '지도실', 5, '끝날 때 손패 1장마다 1점을 더 받습니다.'], ['park', '공원', 6, '차례가 끝날 때 손패가 없으면 카드 2장을 받습니다.'], ['poor', '구빈원', 4, '차례가 끝날 때 금화가 없으면 금화 1개를 받습니다.'], ['statue', '동상', 3, '끝날 때 왕관을 가지고 있으면 5점을 더 받습니다.'], ['well', '소원의 우물', 5, '끝날 때 내 특수 건물 1채마다 1점을 더 받습니다.'], ['basilica', '바실리카', 4, '끝날 때 비용이 홀수인 내 건물 1채마다 1점을 더 받습니다.']];
     Citadels.classicUniqueIds = unique.map(x => x[0]);
-    unique.push(['capitol', '의사당', 5, '같은 유형 건물 3개 이상이면 최종 +3점.'], ['vault', '비밀 금고', 0, '건설 불가. 종료 시 손패에 있으면 +3점.'], ['stables', '마구간', 2, '건설 횟수 제한에서 제외.'], ['smithy', '대장간', 5, '턴당 한 번 금화 2개로 카드 3장 획득.'], ['laboratory', '연구소', 5, '턴당 한 번 손패 1장을 버려 금화 2개 획득.'], ['observatory', '천문대', 4, '자원으로 카드 선택 시 3장 뽑기.'], ['school', '마법학교', 6, '건물 유형별 수입에 해당 유형으로 계산.'], ['armory', '무기고', 3, '내 무기고를 버려 미완성 도시의 건물 하나 제거.']);
-    unique.push(['monument', '기념비', 4, '건물 5개 이상이면 건설 불가. 도시 완성 계산에서 2개로 취급.'], ['quarry', '채석장', 5, '동일한 건물을 추가 건설할 수 있음.'], ['haunted', '유령 지구', 2, '최종 점수에서 가장 유리한 유형으로 자동 계산.'], ['framework', '건축 골조', 3, '골조를 제거하고 다른 건물을 비용 없이 건설 가능.'], ['necropolis', '공동묘지', 5, '내 도시 건물 하나를 제거해 비용 없이 건설 가능.']);
-    unique.push(['museum', '박물관', 4, '턴당 한 번 손패 1장을 건물 아래에 비공개 보관. 종료 시 보관 카드당 +1점.'], ['theater', '극장', 6, '직업 선택 단계가 끝나면 자신의 직업 하나를 상대의 무작위 직업과 교환 가능.'], ['den', '도둑 소굴', 6, '건설 비용의 일부 또는 전부를 손패 카드로 지불 가능.']);
+    unique.push(['capitol', '의사당', 5, '끝날 때 같은 유형 건물이 3채 이상이면 3점을 더 받습니다.'], ['vault', '비밀 금고', 0, '지을 수 없습니다. 끝날 때 손에 있으면 3점을 더 받습니다.'], ['stables', '마구간', 2, '지어도 이번 차례 건설 한도에 들어가지 않습니다.'], ['smithy', '대장간', 5, '차례마다 한 번, 금화 2개를 내고 카드 3장을 받습니다.'], ['laboratory', '연구소', 5, '차례마다 한 번, 손패 1장을 버리고 금화 2개를 받습니다.'], ['observatory', '천문대', 4, '자원으로 카드를 고르면 3장을 보고 1장을 갖습니다.'], ['school', '마법학교', 6, '건물 수입을 받을 때 그 직업의 유형으로 칩니다.'], ['armory', '무기고', 3, '무기고를 헐고 완성되지 않은 도시의 건물 하나를 파괴합니다.']);
+    unique.push(['monument', '기념비', 4, '건물이 5채 이상이면 지을 수 없습니다. 완성을 셀 때 2채로 칩니다.'], ['quarry', '채석장', 5, '같은 이름의 건물을 또 지을 수 있습니다.'], ['haunted', '유령 지구', 2, '끝날 때 가장 유리한 유형 하나로 칩니다.'], ['framework', '건축 골조', 3, '골조를 헐면 다른 건물을 금화 없이 지을 수 있습니다.'], ['necropolis', '공동묘지', 5, '내 건물 하나를 헐면 공동묘지를 금화 없이 지을 수 있습니다.']);
+    unique.push(['museum', '박물관', 4, '차례마다 한 번, 손패 1장을 엎어서 넣어 둡니다. 끝날 때 1장마다 1점.'], ['theater', '극장', 6, '직업을 다 고른 뒤, 내 직업을 남의 직업과 몰래 바꿀 수 있습니다.'], ['den', '도둑 소굴', 6, '비용의 일부나 전부를 손패 카드로 낼 수 있습니다(1장 = 금화 1개).']);
     Citadels.uniqueIds = unique.map(x => x[0]);
     Citadels.defs = Object.fromEntries([...basic.map(([id, name, kind, cost, count, icon]) => [id, { id, name, kind, cost, count, icon, desc: Citadels.kinds[kind] + ' 건물' }]), ...unique.map(([id, name, cost, desc]) => [id, { id, name, kind: 'unique', cost, count: 1, icon: id, desc }])]);
 })(Citadels || (Citadels = {}));
@@ -1581,7 +1582,7 @@ var CitadelsUI;
     let endHint = '', setupError = '', held = null, reveal = null, guideTab = 'rules', draftSel = null, log = [];
     const roleAllowed = (id, count) => (id !== 15 || count >= 5) && (id !== 27 || count >= 3);
     const settingsFrom = (s) => ({ count: s.count, goal: s.goal, goalMode: s.goalMode ?? 'fixed', seconds: s.seconds, level: s.level, extra: s.extra, roleMode: s.roleMode ?? 'classic', roleIds: [...(s.roleIds ?? [1, 2, 3, 4, 5, 6, 7, 8, 9])], districtMode: s.districtMode ?? 'classic', districtIds: [...(s.districtIds ?? C.classicUniqueIds)] });
-    const josa = (w, pair) => { const ch = String(w).trim().slice(-1), code = ch.charCodeAt(0) - 0xAC00; const bat = code >= 0 && code <= 11171 ? code % 28 !== 0 : /[0136-8lmnrLMNR]$/.test(ch); const [a, b] = { 이가: ['이', '가'], 은는: ['은', '는'], 와과: ['과', '와'], 을를: ['을', '를'] }[pair]; return w + (bat ? a : b); };
+    const josa = (w, pair) => { const ch = String(w).trim().slice(-1), code = ch.charCodeAt(0) - 0xAC00; const bat = code >= 0 && code <= 11171 ? code % 28 !== 0 : /[0136-8lmnrLMNR]$/.test(ch); if (pair === '으로') { const rieul = code >= 0 && code <= 11171 && code % 28 === 8; return w + (bat && !rieul && !/[178lLrR]$/.test(ch) ? '으로' : '로'); } const [a, b] = { 이가: ['이', '가'], 은는: ['은', '는'], 와과: ['과', '와'], 을를: ['을', '를'] }[pair]; return w + (bat ? a : b); };
     const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     // ---------- art ----------
     const ROLE_SLUG = ['', 'assassin', 'thief', 'magician', 'king', 'bishop', 'merchant', 'architect', 'warlord', 'artist', 'patrician', 'alchemist', 'trader', 'navigator', 'scholar', 'queen', 'marshal', 'abbot', 'diplomat', 'tax-collector', 'spy', 'wizard', 'seer', 'cardinal', 'witch', 'magistrate', 'blackmailer', 'emperor'];
@@ -1961,12 +1962,12 @@ ${btn('방에서 나가기', 'netleave-ask', undefined, 'line')}${net.status !==
             case 'assassinate': t = `${C.rank(a.value)}번 ${C.roles[a.value][0]} 암살 지목`; break;
             case 'steal': t = `${C.rank(a.value)}번 ${C.roles[a.value][0]} 도둑 표적`; break;
             case 'bewitch': t = `${C.roles[a.value][0]}에게 마법`; break;
-            case 'swap': t = `${josa(old.players[a.value].name, '와과')} 손패를 통째로 교환`; break;
+            case 'swap': t = `${josa(old.players[a.value].name, '와과')} 손패를 통째로 바꿨습니다`; break;
             case 'redraw': t = `카드 ${a.ids?.length ?? 0}장 교체`; break;
             case 'income': case 'bonus': case 'abbotIncome': case 'navGold': case 'navCards': case 'tax': t = [dg > 0 ? `금화 +${dg}` : '', dh > 0 ? `카드 +${dh}` : ''].filter(Boolean).join(' · ') || '수입 없음'; break;
             case 'decorate': t = `${dname(a.value)} 장식`; break;
             case 'crownGold': case 'crownCard': case 'crownNone': t = `왕관을 ${old.players[a.value].name}에게`; break;
-            case 'theaterSwap': t = '극장에서 직업을 바꿈'; break;
+            case 'theaterSwap': t = '극장에서 직업을 바꿨습니다'; break;
             default: t = titleOf(a);
         }
         log = [{ who: me ? '나' : name, t, r: old.role }, ...log].slice(0, 30);
@@ -1984,20 +1985,20 @@ ${btn('방에서 나가기', 'netleave-ask', undefined, 'line')}${net.status !==
     const opt = (key, v, label, on) => `<button class="opt${on ? ' on' : ''}" data-action="opt" data-key="${key}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
     function home() {
         const stored = read(STORE), s = settings;
-        const roleCustom = s.roleMode === 'custom' ? `<div class="subx"><span class="lab">직업 직접 고르기 · 번호마다 하나</span><div class="grid9">${C.roleGroups.map((ids, i) => { const nine = i === 8, off = nine && s.count === 2, opt9 = nine && s.count >= 4 && s.count <= 7; return `<label><span>${i + 1}번</span><select data-role-rank="${i}" ${off ? 'disabled' : ''}>${off ? '<option>2인은 안 씀</option>' : (opt9 ? `<option value="0" ${!s.extra ? 'selected' : ''}>넣지 않음</option>` : '') + ids.filter(id => roleAllowed(id, s.count)).map(id => `<option value="${id}" ${s.roleIds[i] === id && !(opt9 && !s.extra) ? 'selected' : ''}>${C.roles[id][0]}</option>`).join('')}</select></label>`; }).join('')}</div><p class="hint">9번 직업은 3인·8인에서는 꼭 들어가고, 4~7인에서는 넣을지 고를 수 있습니다(공식 규칙). 여왕은 5인 이상, 황제는 3인 이상에서만 씁니다.</p><div class="hide"></div></div>` : '';
+        const roleCustom = s.roleMode === 'custom' ? `<div class="subx"><span class="lab">직업 직접 고르기 · 번호마다 하나</span><div class="grid9">${C.roleGroups.map((ids, i) => { const nine = i === 8, off = nine && s.count === 2, opt9 = nine && s.count >= 4 && s.count <= 7; return `<label><span>${i + 1}번</span><select data-role-rank="${i}" ${off ? 'disabled' : ''}>${off ? '<option>2인은 쓰지 않음</option>' : (opt9 ? `<option value="0" ${!s.extra ? 'selected' : ''}>넣지 않음</option>` : '') + ids.filter(id => roleAllowed(id, s.count)).map(id => `<option value="${id}" ${s.roleIds[i] === id && !(opt9 && !s.extra) ? 'selected' : ''}>${C.roles[id][0]}</option>`).join('')}</select></label>`; }).join('')}</div><p class="hint">9번 직업은 3인·8인에서는 꼭 들어가고, 4~7인에서는 넣을지 고를 수 있습니다(공식 규칙). 여왕은 5인 이상, 황제는 3인 이상에서만 씁니다.</p><div class="hide"></div></div>` : '';
         const distCustom = s.districtMode === 'custom' ? `<div class="subx"><span class="lab">특수 건물 ${s.districtIds.length} / 14장 선택</span><div class="checks">${C.uniqueIds.map(id => `<label class="chk"><input type="checkbox" data-district="${id}" ${s.districtIds.includes(id) ? 'checked' : ''}><span>${esc(C.defs[id].name)} <i>${C.defs[id].cost}</i></span></label>`).join('')}</div></div>` : '';
         return `<div class="wood home"><div class="box" aria-hidden="false"><div class="box-in"><img src="assets/art/district-castle.jpg" alt="게임 상자 그림: 언덕 위의 성"><div class="box-title"><span class="serif">Citadel</span></div></div></div>
 <section class="paper book"><div class="book-head"><h1 class="serif">선술집 방명록</h1><p>가입 없이 이름만 적으면 바로 자리에 앉을 수 있습니다.</p></div>
 <label class="namef"><span class="lab">이름</span><input id="nickname" class="pen" maxlength="18" placeholder="여행자" value="${esc(prefs.name)}" autocomplete="off"></label>
 <div class="opts"><div class="row wide"><span class="lab">인원 (나 + AI)</span><div class="chips">${[2, 3, 4, 5, 6, 7, 8].map(n => opt('count', n, n + '명', s.count === n)).join('')}</div></div>
 <div class="row"><span class="lab">AI 상대</span><div class="chips">${[['easy', '쉬움'], ['normal', '보통'], ['hard', '어려움']].map(([v, l]) => opt('level', v, l, s.level === v)).join('')}</div></div>
-<div class="row"><span class="lab">완성 건물 수</span><div class="chips">${opt('goal', 'official', '공식 규칙', s.goalMode === 'edition2016')}${[7, 8].map(n => opt('goal', n, n + '개', s.goalMode !== 'edition2016' && s.goal === n)).join('')}</div></div>
+<div class="row"><span class="lab">완성 건물 수</span><div class="chips">${opt('goal', 'official', '공식 규칙', s.goalMode === 'edition2016')}${[7, 8].map(n => opt('goal', n, n + '채', s.goalMode !== 'edition2016' && s.goal === n)).join('')}</div></div>
 <div class="row"><span class="lab">한 턴 시간</span><div class="chips">${[[60, '60초'], [90, '90초'], [0, '무제한']].map(([v, l]) => opt('seconds', v, l, s.seconds === v)).join('')}</div></div>
 <div class="row"><span class="lab">직업 카드</span><div class="chips">${[['classic', '기본'], ['random', '랜덤'], ['custom', '직접']].map(([v, l]) => opt('roleMode', v, l, s.roleMode === v)).join('')}</div></div>
 <div class="row"><span class="lab">특수 건물</span><div class="chips">${[['classic', '기본 14'], ['random', '랜덤 14'], ['custom', '직접']].map(([v, l]) => opt('districtMode', v, l, s.districtMode === v)).join('')}</div></div>
 </div>
 ${roleCustom}${distCustom}${setupError ? `<p class="notice" role="alert">${esc(setupError)}</p>` : ''}
-<div class="go">${btn(ONLINE ? '혼자 AI와 하기' : '게임하기', 'start', undefined, 'ink big')}${ONLINE ? onlineHome() : ''}<div class="go2">${stored?.g && stored.g.phase !== 'finished' ? btn('하던 판 이어하기', 'resume', undefined, 'line') : ''}${btn('규칙 설명서', 'guide', undefined, 'line')}</div></div>
+<div class="go">${btn(ONLINE ? '혼자 AI와 하기' : '게임하기', 'start', undefined, 'ink big')}${ONLINE ? onlineHome() : ''}<div class="go2">${stored?.g && stored.g.phase !== 'finished' ? btn('하던 판 이어 하기', 'resume', undefined, 'line') : ''}${btn('규칙 설명서', 'guide', undefined, 'line')}</div></div>
 <p class="foot">${ONLINE ? '친구와 할 때는 방을 만들고 코드나 링크를 보내세요' : '이 기기 안에서만 도는 혼자 연습판입니다'} · 엔진 0.6.2</p></section><div id="toast" class="toast fixed" ${toast ? '' : 'hidden'}>${esc(toast)}</div></div>`;
     }
     // ---------- table ----------
@@ -2026,7 +2027,7 @@ ${roleCustom}${distCustom}${setupError ? `<p class="notice" role="alert">${esc(s
         if (s.phase === 'draft' || s.phase === 'discard') {
             const passer = s.draftIndex > 0 ? s.players[s.draftOrder[s.draftIndex - 1]].name : '';
             if (!mine) return `<div class="slip quiet"><p class="say serif">${esc(josa(p.name, '이가'))} 직업 카드를 고르는 중</p><p class="sub">고른 카드는 엎어 두고, 남은 카드를 다음 사람에게 넘깁니다.</p><div class="dots"><i></i><i></i><i></i></div></div>`;
-            return `<div class="draft"><p class="say serif">${s.phase === 'draft' ? (passer ? `${esc(josa(passer, '이가'))} 남은 직업 카드를 건넸습니다` : '왕관을 쥔 당신이 먼저 고릅니다') : '이번 라운드에서 뺄 직업을 한 장 고르세요'}</p><p class="sub">${s.phase === 'draft' ? '한 장을 골라 내 앞에 엎어 둡니다. 다른 사람에게는 보이지 않습니다.' : '고른 카드는 엎어서 치웁니다.'}</p><div class="fanrow">${a.map(x => roleCard(x.value, { size: 'lg', action: 'draftsel', sel: draftSel === x.value })).join('')}</div>${draftSel && a.some(x => x.value === draftSel) ? `<div class="acts">${btn(s.phase === 'draft' ? `${C.rank(draftSel)}번 ${C.roles[draftSel][0]}로 하기` : `${C.roles[draftSel][0]} 빼기`, s.phase, draftSel, 'gold')}</div>` : '<p class="sub">카드를 누르면 고른 표시가 되고, 한 번 더 누르거나 아래 버튼으로 정합니다.</p>'}</div>`;
+            return `<div class="draft"><p class="say serif">${s.phase === 'draft' ? (passer ? `${esc(josa(passer, '이가'))} 남은 직업 카드를 건넸습니다` : '왕관을 쥔 당신이 먼저 고릅니다') : '이번 라운드에서 뺄 직업을 한 장 고르세요'}</p><p class="sub">${s.phase === 'draft' ? '한 장을 골라 내 앞에 엎어 둡니다. 다른 사람에게는 보이지 않습니다.' : '고른 카드는 엎어서 치웁니다.'}</p><div class="fanrow">${a.map(x => roleCard(x.value, { size: 'lg', action: 'draftsel', sel: draftSel === x.value })).join('')}</div>${draftSel && a.some(x => x.value === draftSel) ? `<div class="acts">${btn(s.phase === 'draft' ? `${C.rank(draftSel)}번 ${josa(C.roles[draftSel][0], '으로')} 하기` : `${C.roles[draftSel][0]} 빼기`, s.phase, draftSel, 'gold')}</div>` : '<p class="sub">카드를 누르면 고른 표시가 되고, 한 번 더 누르거나 아래 버튼으로 정합니다.</p>'}</div>`;
         }
         if (s.phase === 'finished') return '';
         const mark = marksNow(s);
@@ -2034,7 +2035,7 @@ ${roleCustom}${distCustom}${setupError ? `<p class="notice" role="alert">${esc(s
         const turnOwner = s.phase === 'reaction' && s.reaction ? s.reaction.actor : s.active;
         const who = s.role ? `<p class="say serif">${turnOwner === ME ? '당신' : esc(s.players[turnOwner].name)}의 차례 · <b>${C.rank(s.role)}번 ${C.roles[s.role][0]}</b></p>` : `<p class="say serif">${esc(s.message)}</p>`;
         const head = who + (info ? `<p class="marks">${info}</p>` : '');
-        if (s.phase === 'theater') return `<div class="slip">${`<p class="say serif">극장 · 비공개 직업 바꾸기</p>`}${mine ? `<p class="sub">내 직업 카드를 다른 사람의 직업 카드와 몰래 바꿀 수 있습니다. 상대 카드는 보지 않고 무작위로 받습니다.</p><div class="acts">${a.map(x => { if (x.type === 'theaterSkip') return btn('바꾸지 않기', x.type, x.value, 'line'); const [r, i] = C.unpair(x.value); return btn(`내 ${C.roles[r][0]} ↔ ${esc(s.players[i].name)}의 카드`, x.type, x.value); }).join('')}</div>` : `<p class="sub">${esc(p.name)}이(가) 고민 중</p><div class="dots"><i></i><i></i><i></i></div>`}</div>`;
+        if (s.phase === 'theater') return `<div class="slip">${`<p class="say serif">극장 · 비공개 직업 바꾸기</p>`}${mine ? `<p class="sub">내 직업 카드를 다른 사람의 직업 카드와 몰래 바꿀 수 있습니다. 상대 카드는 보지 않고 무작위로 받습니다.</p><div class="acts">${a.map(x => { if (x.type === 'theaterSkip') return btn('바꾸지 않기', x.type, x.value, 'line'); const [r, i] = C.unpair(x.value); return btn(`내 ${C.roles[r][0]} ↔ ${esc(s.players[i].name)}의 카드`, x.type, x.value); }).join('')}</div>` : `<p class="sub">${esc(josa(p.name, '이가'))} 고민하는 중</p><div class="dots"><i></i><i></i><i></i></div>`}</div>`;
         if (!mine) return `<div class="slip quiet">${head}<p class="sub">${esc(s.message)}</p><div class="dots"><i></i><i></i><i></i></div></div>`;
         const rmsg = s.phase === 'reaction' && s.reaction ? (s.reaction.kind === 'warrant' ? `${esc(josa(s.players[s.reaction.actor].name, '이가'))} ${esc(josa(C.defs[s.reaction.card.id].name, '을를'))} 지으려 합니다. 치안판사인 당신이 영장을 공개해 몰수할 수 있습니다.` : `${esc(josa(s.players[s.reaction.actor].name, '이가'))} 뇌물을 거절했습니다. 협박장을 공개할까요? 진짜라면 그 사람 금화를 모두 가져옵니다.`) : s.phase === 'threat' ? '협박을 받았습니다. 금화 절반(내림)을 협박범에게 주거나 거절하세요. 거절하면 협박범이 표식을 공개할 수 있습니다.' : esc(s.message);
         if (['threat', 'reaction', 'advisor'].includes(s.phase)) return `<div class="slip">${head}<p class="sub strong">${rmsg}</p><div class="acts">${a.map(x => btn(esc(nameOf(x) || ({ bribe: '금화 주고 넘기기', refuseBribe: '거절하기', skipThreat: '넘어가기', revealThreat: '협박장 공개', skipWarrant: '넘어가기', confiscate: '압수하기' }[x.type] ?? x.type)), x.type, x.value)).join('')}</div></div>`;
@@ -2051,9 +2052,9 @@ ${roleCustom}${distCustom}${setupError ? `<p class="notice" role="alert">${esc(s
         if (by('denBuild').length || by('cardinalBuild').length) acts += btn(replacing ? '카드 선택 취소' : '지불할 카드 고르기', 'toggle-redraw', undefined, 'line');
         if (replacing && by('redraw').length) acts += `<p class="sub">손패에서 바꿀 카드를 누르세요 · ${replaceIds.size}장 선택</p>${btn('고른 카드 바꾸기', 'redraw-submit')}`;
         if (by('destroy').length) acts += `<div class="grp scroll"><small>파괴할 건물 · 드는 금화</small>${by('destroy').map(x => { const q = s.players.find(p => p.city.some(c => c.uid === x.value)), c = q.city.find(c => c.uid === x.value); return btn(`${esc(q.name)} · ${C.defs[c.id].name} (${C.destroyCost(q, c)})`, 'destroy', x.value); }).join('')}</div>`;
-        if (by('decorate').length) acts += `<div class="grp"><small>장식할 내 건물 · 금화 1</small>${by('decorate').map(x => btn(C.defs[p.city.find(c => c.uid === x.value).id].name, 'decorate', x.value)).join('')}</div>`;
+        if (by('decorate').length) acts += `<div class="grp"><small>장식할 내 건물 · 1채에 금화 1개</small>${by('decorate').map(x => btn(C.defs[p.city.find(c => c.uid === x.value).id].name, 'decorate', x.value)).join('')}</div>`;
         for (const x of a) { const label = C.newActionLabel(x, s.players); if (label) acts += btn(esc(label), x.type, x.value); }
-        const extra = { spy: '스파이', wizardLook: '마법사', seerTake: '예언자 능력', cardinalBuild: '추기경 건설', museum: '박물관 보관', denBuild: '도둑 소굴 건설', tax: '세금 걷기', abbotIncome: '수도원장 수입', abbotGift: '가장 부자에게서 금화 1', exchange: '외교관 교환', sacrificeBuild: '건물 헐고 짓기', navGold: '항해 · 금화 4', navCards: '항해 · 카드 4장', scholar: '학자 · 카드 7장 보기', smithy: '대장간 · 금화 2로 카드 3장', laboratory: '연구소 · 카드 버리고 금화', seize: '원수 · 건물 인수', armory: '무기고 · 건물 파괴' };
+        const extra = { spy: '스파이', wizardLook: '마법사', seerTake: '예언자 능력', cardinalBuild: '추기경 건설', museum: '박물관 보관', denBuild: '도둑 소굴 건설', tax: '세금 걷기', abbotIncome: '수도원장 수입', abbotGift: '가장 부자에게서 금화 1개', exchange: '외교관 교환', sacrificeBuild: '건물 헐고 짓기', navGold: '항해 · 금화 4', navCards: '항해 · 카드 4장', scholar: '학자 · 카드 7장 보기', smithy: '대장간 · 금화 2로 카드 3장', laboratory: '연구소 · 카드 버리고 금화', seize: '원수 · 건물 인수', armory: '무기고 · 건물 파괴' };
         const grouped = {};
         if (by('spy').length) acts += `<div class="grp"><small>스파이 · 손패를 볼 사람과 건물 유형</small>${s.players.map((q, i) => { const xs = by('spy').filter(x => C.unpair(x.value)[0] === i); return xs.length ? `<div class="pickrow"><b>${esc(q.name)} <i>${hc(q)}장</i></b>${xs.map(x => { const k = Object.keys(C.kinds)[C.unpair(x.value)[1]]; return `<button class="btn kbtn" style="--k:${KIND[k]}" data-action="spy" data-value="${x.value}">${C.kinds[k]}</button>`; }).join('')}</div>` : ''; }).join('')}</div>`;
         if (by('exchange').length) { const own = [...new Set(by('exchange').map(x => C.unpair(x.value)[0]))]; acts += `<div class="grp scroll"><small>외교관 · 내 건물과 상대 건물 맞바꾸기 (괄호는 내가 낼 차액)</small>${own.map(u => { const oc = p.city.find(c => c.uid === u); return `<div class="pickrow"><b>내 ${esc(C.defs[oc.id].name)} ↔</b>${by('exchange').filter(x => C.unpair(x.value)[0] === u).map(x => { const t = C.unpair(x.value)[1], q = s.players.find(q => q.city.some(c => c.uid === t)), tc = q.city.find(c => c.uid === t); return `<button class="btn" data-action="exchange" data-value="${x.value}">${esc(q.name)} ${esc(C.defs[tc.id].name)} (${C.diplomatCost(q, oc, tc)})</button>`; }).join('')}</div>`; }).join('')}</div>`; }
@@ -2073,14 +2074,13 @@ ${roleCustom}${distCustom}${setupError ? `<p class="notice" role="alert">${esc(s
     function handFan(p, a, mine) {
         const n = p.hand.length;
         if (!n) return '<p class="empty big">손에 든 카드가 없습니다</p>';
-        if (window.innerWidth < 760) return `<div class="handgrid">${p.hand.map(c => { const ok = a.some(x => x.type === 'build' && x.value === c.uid); return card(c, { size: 'sm', action: 'select', selected: replacing ? replaceIds.has(c.uid) : selected === c.uid, muted: mine && !ok && !replacing }); }).join('')}</div>`;
-        const avail = Math.min(560, Math.max(240, (window.innerWidth < 1180 ? window.innerWidth - 80 : (window.innerWidth - 300) * .45)));
-        const step = n <= 1 ? 0 : Math.min(98, Math.max(16, (avail - 118) / (n - 1)));
-        return `<div class="fan" style="width:${118 + step * (n - 1)}px">${p.hand.map((c, i) => {
-            const mid = (n - 1) / 2, rot = (i - mid) * Math.min(6, 30 / n), dy = Math.abs(i - mid) ** 2 * Math.min(4, 18 / n);
+        // 카드가 겹치지 않게 나란히 놓고, 한 줄에 다 안 들어가면 작은 카드로, 그래도 넘치면 다음 줄로 넘긴다.
+        const W = window.innerWidth, avail = W < 760 ? W - 48 : W < 1180 ? W - 90 : Math.min(560, (W - 300) * .45);
+        const size = W >= 760 && n * 128 <= avail ? 'md' : 'sm';
+        return `<div class="handgrid ${size}">${p.hand.map((c, i) => {
             const ok = a.some(x => x.type === 'build' && x.value === c.uid);
             const sel = replacing ? replaceIds.has(c.uid) : selected === c.uid;
-            return card(c, { size: 'md', action: 'select', drag: mine && ok, selected: sel, muted: mine && !ok && !replacing, style: `left:${i * step}px;--r:${rot}deg;--y:${dy}px` });
+            return card(c, { size, action: 'select', drag: mine && ok, selected: sel, muted: mine && !ok && !replacing, style: `rotate:${i % 2 ? .8 : -.8}deg` });
         }).join('')}</div>`;
     }
     function whyNot(p, c) {
@@ -2110,7 +2110,7 @@ ${roleCustom}${distCustom}${setupError ? `<p class="notice" role="alert">${esc(s
         const others = seatOrder().map(i => opponent(i)).join('');
         const rv = reveal && Date.now() - reveal.t < 1600 ? `<div class="reveal" aria-live="polite"><div class="rv">${roleCard(reveal.r, { size: 'lg', glow: true })}<p class="serif">${esc(s.players[reveal.who].name)} · ${C.rank(reveal.r)}번 ${C.roles[reveal.r][0]}</p></div></div>` : '';
         return `<div class="wood game${mode === 'online' ? ' net' : ''}"><div class="felt table${paused ? ' paused' : ''}">
-<header class="bar"><span class="logo serif">Citadel</span><span class="chip">라운드 ${s.round}</span><span class="chip">완성 ${s.settings.goal}개</span><span class="msg">${esc(s.message)}</span>${mode === 'online' ? `<span class="chip net ${net?.status === 'open' ? 'ok' : 'bad'}">방 ${esc(net?.code ?? '')} · ${net?.status === 'open' ? '연결됨' : '다시 연결 중'}</span>` : ''}<nav>${btn('설명서', 'guide', undefined, 'tab')}${btn('설정', 'settings', undefined, 'tab')}${mode === 'local' ? btn(paused ? '계속' : '멈춤', 'pause', undefined, 'tab') : ''}${btn('나가기', 'leave', undefined, 'tab')}</nav></header>
+<header class="bar"><span class="logo serif">Citadel</span><span class="chip">라운드 ${s.round}</span><span class="chip">목표 ${s.settings.goal}채</span><span class="msg">${esc(s.message)}</span>${mode === 'online' ? `<span class="chip net ${net?.status === 'open' ? 'ok' : 'bad'}">방 ${esc(net?.code ?? '')} · ${net?.status === 'open' ? '연결됨' : '다시 연결 중'}</span>` : ''}<nav>${btn('설명서', 'guide', undefined, 'tab')}${btn('설정', 'settings', undefined, 'tab')}${mode === 'local' ? btn(paused ? '계속' : '멈춤', 'pause', undefined, 'tab') : ''}${btn('나가기', 'leave', undefined, 'tab')}</nav></header>
 <div class="opps n${s.players.length - 1}">${others}</div>
 <div class="mid"><div class="stock"><div class="bank"><div class="tray" data-k="bank">${coins(8, 'heap')}</div><span>은행</span></div><div class="deck"><div class="dpile" data-k="deck"><i class="back-dist"></i><i class="back-dist"></i><i class="back-dist"></i></div><span>건물 덱 ${dc(s)}장</span></div></div>
 <div class="center" data-k="stage"><div class="tbar"><div id="timebar"></div></div>${track()}${stage(a)}</div>
@@ -2126,7 +2126,7 @@ ${roleCustom}${distCustom}${setupError ? `<p class="notice" role="alert">${esc(s
         const firstName = g.first !== null && g.first !== undefined ? g.players[g.first].name : '';
         return `<div class="wood game"><div class="felt table result"><div class="cities">${sc.map(x => { const p = byName(x.name); return `<div class="rc-row"><div class="ohead"><span class="plate serif${x.place === 1 ? ' on' : ''}">${esc(x.name)}</span><span class="note">${x.place}위 · 건물 ${p.city.length}채</span></div><div class="row">${p.city.map(c => card(c, { size: sc.length <= 6 ? 'rs' : 'xs' })).join('')}</div></div>`; }).join('')}</div>
 <div class="win">${mode === 'online' && net?.room?.status === 'ended' ? '<p class="endnote">사람이 1명만 남아 판이 중도에 끝났습니다. 지금까지의 점수입니다.</p>' : ''}<div class="champ"><span class="serif kicker">우승자</span><div class="who">${CROWN(46)}<span class="serif">${esc(w.map(x => x.name).join(' · '))}</span></div><span class="gap">${w.length > 1 ? `${top.total}점 공동 우승` : sub}</span></div>
-<div class="pad"><i class="tape"></i><p class="serif t">Citadel 점수표</p><p class="m">${g.round}라운드 · 완성 목표 ${g.settings.goal}개${firstName ? ' · ' + esc(firstName) + ' 처음 완성' : ''}</p><table><thead><tr><th>이름</th><th>건물</th><th>다섯 유형</th><th>완성</th><th>특수</th><th>합계</th></tr></thead><tbody>${sc.map(x => `<tr><td class="serif">${esc(x.name)}</td><td class="pen">${x.base}</td><td class="pen">${x.diversity}</td><td class="pen">${x.complete}</td><td class="pen">${x.extra}</td><td class="pen tot">${x.total}${x.place === 1 ? '<svg viewBox="0 0 64 44" aria-hidden="true"><path d="M8 26 C4 10 30 3 48 7 C62 11 60 33 40 38 C22 42 6 36 9 22" fill="none" stroke="#B23A2E" stroke-width="2.2" stroke-linecap="round"/></svg>' : ''}</td></tr>`).join('')}</tbody></table><p class="pen sign">우승자: ${esc(w.map(x => x.name).join(', '))}</p></div>
+<div class="pad"><i class="tape"></i><p class="serif t">Citadel 점수표</p><p class="m">${g.round}라운드 · 완성 목표 ${g.settings.goal}채${firstName ? ' · ' + esc(firstName) + ' 처음 완성' : ''}</p><table><thead><tr><th>이름</th><th>건물</th><th>다섯 유형</th><th>완성</th><th>특수</th><th>합계</th></tr></thead><tbody>${sc.map(x => `<tr><td class="serif">${esc(x.name)}</td><td class="pen">${x.base}</td><td class="pen">${x.diversity}</td><td class="pen">${x.complete}</td><td class="pen">${x.extra}</td><td class="pen tot">${x.total}${x.place === 1 ? '<svg viewBox="0 0 64 44" aria-hidden="true"><path d="M8 26 C4 10 30 3 48 7 C62 11 60 33 40 38 C22 42 6 36 9 22" fill="none" stroke="#B23A2E" stroke-width="2.2" stroke-linecap="round"/></svg>' : ''}</td></tr>`).join('')}</tbody></table><p class="pen sign">우승자: ${esc(w.map(x => x.name).join(', '))}</p></div>
 <div class="again">${mode === 'online' ? (net?.room?.host === ME ? btn('같은 자리로 한 판 더', 'rmatch', undefined, 'gold') : '<span class="waitr">방장이 다음 판을 열면 함께 이어집니다</span>') + btn('방에서 나가기', 'netleave', undefined, 'line light') : btn('같은 설정으로 한 판 더', 'rematch', undefined, 'gold') + btn('방명록으로', 'home', undefined, 'line light')}</div></div></div></div>`;
     }
 
@@ -2161,8 +2161,8 @@ ${roleCustom}${distCustom}${setupError ? `<p class="notice" role="alert">${esc(s
 <section><h3 class="serif">특수 건물 30종</h3><p class="hint">한 판에 14종이 덱에 들어갑니다.${g ? ' <b>이번 판</b> 표시가 이번 덱에 든 건물입니다.' : ''} 비용 옆 숫자는 금화입니다.</p><div class="glist">${C.uniqueIds.map(id => { const d = C.defs[id]; return `<div class="gi wide${inDeck(id) ? ' now' : ''}"><img src="${distSrc(id)}" alt="" loading="lazy"><div><b class="serif">${esc(d.name)} <i>${d.cost}</i>${inDeck(id) ? ' <em>이번 판</em>' : ''}</b><p>${esc(d.desc)}</p></div></div>`; }).join('')}</div></section>`;
         }
         else body = `<section><h3 class="serif">테이블 보는 법</h3><ul><li><b>위쪽</b>은 상대 자리입니다. 이름표 옆에 금화와 손패 수, 아래에 직업 카드와 지은 건물이 놓입니다. 금색 이름표가 지금 차례인 사람입니다.</li><li><b>가운데 원판</b>은 직업 순서입니다. 금색 테두리가 지금 부르는 직업이고, 아래 작은 글씨에 공개한 사람, 암살·도둑 표적, 제외 여부가 적힙니다.</li><li><b>왼쪽</b>은 은행과 건물 덱, <b>오른쪽</b>은 이번 라운드에서 빠진 직업입니다.</li><li><b>아래쪽</b>은 내 자리입니다. 내 직업, 금화, 도시, 손패가 놓입니다.</li></ul></section>
-<section><h3 class="serif">하는 법</h3><ul><li><b>직업 고르기:</b> 가운데 펼쳐진 카드 중 하나를 누릅니다.</li><li><b>자원:</b> ‘은행에서 금화 2개’ 또는 ‘덱에서 카드 보고 1장’을 누릅니다.</li><li><b>건설:</b> 손패 카드를 눌러 고른 뒤 ‘건설하기’를 누르거나, 카드를 내 도시로 끌어다 놓습니다. 흐리게 보이는 카드는 지금 지을 수 없는 카드입니다.</li><li><b>능력:</b> 가운데 판의 버튼을 누릅니다. 되돌릴 수 없는 행동은 한 번 더 묻습니다.</li><li><b>턴 마치기:</b> 다 했으면 내 자리의 ‘턴 마치기’를 누릅니다.</li></ul></section>
-<section><h3 class="serif">시간과 저장</h3><ul><li>한 턴 시간을 정했다면 이름표 옆에 남은 시간이 나옵니다. 시간이 다 되면 AI가 대신 둡니다.</li><li>‘멈춤’을 누르면 시계와 AI가 멈춥니다.</li><li>판은 이 기기에 자동으로 저장됩니다. ‘나가기 → 잠시 나가기’ 뒤 방명록에서 이어 할 수 있고, ‘종료’를 고르면 판이 끝나고 저장도 지워집니다.</li></ul></section>`;
+<section><h3 class="serif">하는 법</h3><ul><li><b>직업 고르기:</b> 가운데 펼쳐진 카드 중 하나를 누릅니다.</li><li><b>자원:</b> ‘은행에서 금화 2개’ 또는 ‘덱에서 2장 보고 1장’을 누릅니다.</li><li><b>건설:</b> 손패 카드를 눌러 고른 뒤 ‘건설하기’를 누르거나, 카드를 내 도시로 끌어다 놓습니다. 흐리게 보이는 카드는 지금 지을 수 없는 카드입니다.</li><li><b>능력:</b> 가운데 판의 버튼을 누릅니다. 되돌릴 수 없는 행동은 한 번 더 묻습니다.</li><li><b>턴 마치기:</b> 다 했으면 내 자리의 ‘턴 마치기’를 누릅니다.</li></ul></section>
+<section><h3 class="serif">시간과 저장</h3><ul><li>한 턴 시간을 정했다면 이름표 옆에 남은 시간이 나옵니다. 시간이 다 되면 AI가 대신 둡니다.</li><li>‘멈춤’을 누르면 시계와 AI가 멈춥니다.</li><li>판은 이 기기에 자동으로 저장됩니다. ‘나가기 → 잠시 나가기’ 뒤 방명록에서 이어서 할 수 있고, ‘종료’를 고르면 판이 끝나고 저장도 지워집니다.</li></ul></section>`;
         return `<h2 class="serif">설명서</h2><nav class="gtabs" role="tablist">${tabs.map(([k, l]) => `<button class="gt${guideTab === k ? ' on' : ''}" role="tab" aria-selected="${guideTab === k}" data-action="gtab" data-tab="${k}">${l}</button>`).join('')}</nav><div class="gbody">${body}</div>${btn('닫기', 'close', undefined, 'ink wide')}`;
     }
     function dialog() {
@@ -2171,8 +2171,8 @@ ${roleCustom}${distCustom}${setupError ? `<p class="notice" role="alert">${esc(s
         if (modal === 'confirm' && confirmAction) body = `<h2 class="serif">${titleOf(confirmAction)}</h2><p>${esc(nameOf(confirmAction))}${nameOf(confirmAction) ? ' · ' : ''}${confirmAction.type === 'end' ? esc(endHint) + ' 그래도 턴을 마칠까요?' : '이대로 할까요?'}</p><div class="dbtn">${btn('취소', 'close', undefined, 'line')}${btn('확정', 'confirm', undefined, 'ink')}</div>`;
         else if (modal === 'guide') body = guide();
         else if (modal === 'settings') body = `<h2 class="serif">설정</h2><label class="vol">효과음 <input type="range" id="volume" min="0" max="100" value="${prefs.volume}"></label><div class="vol"><span>AI 속도</span><div class="chips">${[[1.8, '느리게'], [1, '보통'], [0.45, '빠르게']].map(([v, l]) => `<button class="opt${(prefs.speed ?? 1) === v ? ' on' : ''}" data-action="speed" data-v="${v}">${l}</button>`).join('')}</div></div><div class="dbtn">${btn('전체 화면', 'fullscreen', undefined, 'line')}${btn(prefs.volume ? '음소거' : '소리 켜기', 'mute', undefined, 'line')}</div>${btn('닫기', 'close', undefined, 'ink wide')}`;
-        else if (modal === 'leave' && mode === 'online') body = `<h2 class="serif">자리에서 일어날까요?</h2><div class="leave"><div><b>잠시 나가기</b><p>연결만 끊고 자리는 남겨 둡니다. 방명록의 ‘방으로 돌아가기’나 초대 링크로 다시 들어올 수 있습니다. 비운 동안 내 차례는 시간이 다 되면 AI가 대신 둡니다.</p>${btn('잠시 나가기', 'netpause', undefined, 'line')}</div><div><b>종료</b><p>이 판에서 아예 나갑니다. 내 자리는 AI가 이어받고 남은 사람끼리 계속합니다. 사람이 1명만 남으면 판이 끝납니다.</p>${btn('종료', 'resign', undefined, 'danger')}</div></div>${btn('계속하기', 'close', undefined, 'ink wide')}`;
-        else if (modal === 'leave') body = `<h2 class="serif">자리에서 일어날까요?</h2><div class="leave"><div><b>잠시 나가기</b><p>이 판을 이 기기에 저장해 두고 방명록으로 갑니다. 방명록에서 ‘하던 판 이어하기’로 돌아올 수 있습니다.</p>${btn('저장하고 잠시 나가기', 'home', undefined, 'line')}</div><div><b>종료</b><p>이 판에서 아예 나갑니다. 지금은 나 혼자 AI와 하는 판이라 남은 사람이 없으니 판이 바로 끝나고, 저장된 판도 지워집니다.</p>${btn('종료', 'resign', undefined, 'danger')}</div></div>${btn('계속하기', 'close', undefined, 'ink wide')}`;
+        else if (modal === 'leave' && mode === 'online') body = `<h2 class="serif">자리에서 일어날까요?</h2><div class="leave"><div><b>잠시 나가기</b><p>연결만 끊고 자리는 남겨 둡니다. 방명록의 ‘다시 들어가기’나 초대 링크로 돌아올 수 있습니다. 비운 동안 내 차례는 시간이 다 되면 AI가 대신 둡니다.</p>${btn('잠시 나가기', 'netpause', undefined, 'line')}</div><div><b>종료</b><p>이 판에서 아예 나갑니다. 내 자리는 AI가 이어받고 남은 사람끼리 계속합니다. 사람이 1명만 남으면 판이 끝납니다.</p>${btn('종료', 'resign', undefined, 'danger')}</div></div>${btn('계속하기', 'close', undefined, 'ink wide')}`;
+        else if (modal === 'leave') body = `<h2 class="serif">자리에서 일어날까요?</h2><div class="leave"><div><b>잠시 나가기</b><p>이 판을 이 기기에 저장해 두고 방명록으로 갑니다. 방명록에서 ‘하던 판 이어 하기’로 돌아올 수 있습니다.</p>${btn('저장하고 잠시 나가기', 'home', undefined, 'line')}</div><div><b>종료</b><p>이 판에서 아예 나갑니다. 지금은 나 혼자 AI와 하는 판이라 남은 사람이 없으니 판이 바로 끝나고, 저장된 판도 지워집니다.</p>${btn('종료', 'resign', undefined, 'danger')}</div></div>${btn('계속하기', 'close', undefined, 'ink wide')}`;
         return `<div class="overlay"><section class="paper dialog${modal === 'guide' ? ' guide' : ''}" role="dialog" aria-modal="true">${body}</section></div>`;
     }
     function render() {
@@ -2272,12 +2272,12 @@ ${roleCustom}${distCustom}${setupError ? `<p class="notice" role="alert">${esc(s
         if (t === 'toggle-redraw') { replacing = !replacing; replaceIds.clear(); render(); return; }
         if (t === 'cardinalBuild') {
             const [uid] = C.unpair(v), p = g.players[ME], c = p.hand.find(h => h.uid === uid), ids = [...replaceIds];
-            if (ids.length !== C.cost(p, c) - p.gold || ids.includes(uid)) { flash('지을 카드 말고, 모자란 금화만큼 카드를 고르세요.'); return; }
+            if (ids.length !== C.cost(p, c) - p.gold || ids.includes(uid)) { flash('지을 카드는 빼고, 모자란 금화 수만큼 낼 카드를 고르세요.'); return; }
             request({ type: t, value: v, ids }); return;
         }
         if (t === 'denBuild') {
             const [uid, paid] = C.unpair(v), p = g.players[ME], c = p.hand.find(h => h.uid === uid), ids = [...replaceIds];
-            if (ids.length !== C.cost(p, c) - paid || ids.includes(uid)) { flash('도둑 소굴 말고, 낼 카드 수를 맞춰 고르세요.'); return; }
+            if (ids.length !== C.cost(p, c) - paid || ids.includes(uid)) { flash('도둑 소굴 카드는 빼고, 낼 카드 수에 맞춰 고르세요.'); return; }
             request({ type: t, value: v, ids }); return;
         }
         if (t === 'redraw-submit') { if (replaceIds.size) request({ type: 'redraw', ids: [...replaceIds] }); return; }
