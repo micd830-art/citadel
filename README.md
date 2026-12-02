@@ -5,12 +5,17 @@
 
 ## 배포하기 (처음 한 번)
 
-1. **Cloudflare 가입**: https://dash.cloudflare.com 에서 무료로 가입합니다.
-2. **저장소 연결**: 대시보드에서 **Workers & Pages → Create → Import a repository**를 누르고 GitHub의 `citadel` 저장소를 고릅니다.
-   - 빌드 명령은 비워 두고, 배포 명령은 기본값 `npx wrangler deploy` 그대로 둡니다.
-3. **주소 공유**: 배포가 끝나면 `https://citadel.<계정 이름>.workers.dev` 같은 주소가 나옵니다. 이 주소를 친구들에게 보내면 됩니다.
+GitHub가 직접 Cloudflare에 배포합니다 (`.github/workflows/deploy.yml`).
 
-이후로는 저장소에 새 코드가 올라올 때마다 자동으로 다시 배포됩니다.
+1. **Cloudflare API 토큰 만들기**: Cloudflare 대시보드 오른쪽 위 프로필 → **My Profile → API Tokens → Create Token** → **Edit Cloudflare Workers** 템플릿의 **Use template** → Account Resources에서 내 계정 선택 → **Continue to summary → Create Token** → 나온 토큰을 복사합니다. (토큰은 다시 볼 수 없으니 바로 다음 단계에 붙여 넣으세요.)
+2. **계정 ID 복사**: Cloudflare **Workers & Pages** 첫 화면 오른쪽의 **Account ID**를 복사합니다.
+3. **GitHub에 비밀값 넣기**: 이 저장소 **Settings → Secrets and variables → Actions → New repository secret**에서 두 개를 만듭니다.
+   - `CLOUDFLARE_API_TOKEN` = 1번 토큰
+   - `CLOUDFLARE_ACCOUNT_ID` = 2번 계정 ID
+4. **배포 실행**: 저장소 **Actions → Deploy to Cloudflare → Run workflow**. 초록색 체크가 뜨면 `https://citadel.<계정 하위 도메인>.workers.dev` 에서 열립니다 (Cloudflare의 citadel Worker 화면에도 주소가 보입니다).
+
+이후로는 `main`에 새 코드가 올라올 때마다 자동으로 다시 배포됩니다.
+Cloudflare 대시보드에서 저장소를 연결해 둔 상태라면, 그쪽 연결(Settings → Build → Git repository)은 끊어 두어도 됩니다.
 
 ## 하는 법
 
