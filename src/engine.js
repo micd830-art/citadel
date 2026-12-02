@@ -1029,7 +1029,10 @@ var Citadels;
             v += Math.min(p.gold, 8) * .35 + Math.min(p.hand.length, 4) * .5;
         return v;
     }
-    function searchAI(g, base) {
+    // 검색은 조각으로 나눠 할 수 있다: searchStart → searchStep(여러 번) → searchPick.
+    // 서버(무료 플랜 CPU 10ms)는 조각마다 다른 호출에서 돌리고, 로컬에서는 한 번에 끝까지 돌린다.
+    const ROLLOUTS = 8;
+    function searchStart(g, base) {
         const me = g.active, legal = Citadels.legal(g);
         let cands = null;
         if (g.phase === 'draft' || g.phase === 'resource' && legal.length > 1)
@@ -1040,29 +1043,63 @@ var Citadels;
                 cands = [...builds, ...legal.filter(x => x.type === 'end' || x.type === 'income')];
         }
         if (!cands || cands.length < 2)
-            return base;
+            return null;
+        return { me, version: g.version, base, cands, totals: cands.map(() => 0), counts: cands.map(() => 0), tries: cands.map(() => 0), next: 0 };
+    }
+    // budget: 시뮬레이션 step 호출 수의 상한 (Infinity면 끝까지). 진행 중인 모의 라운드는 다음 조각에서 이어 간다. 끝났으면 true.
+    function searchStep(g, st, budget = Infinity) {
         const r = (n) => Citadels.aiRand(g, n);
-        let best = base, bestValue = -Infinity;
-        for (const a of cands) {
-            let total = 0, count = 0;
-            for (let k = 0; k < 8; k++) {
+        const total = st.cands.length * ROLLOUTS;
+        let used = 0;
+        while (used < budget) {
+            if (st.cur) {
+                const cur = st.cur;
                 try {
-                    let s = Citadels.step(determinize(g, me, r), a, me);
-                    const round = s.round;
-                    for (let n = 0; n < 300 && s.phase !== 'finished' && s.round === round; n++)
-                        s = Citadels.step(s, ai(s));
-                    total += evaluate(s, me);
-                    count++;
+                    if (cur.s.phase !== 'finished' && cur.s.round === cur.round && cur.n < 300) {
+                        cur.s = Citadels.step(cur.s, ai(cur.s));
+                        cur.n++;
+                        used++;
+                        continue;
+                    }
+                    st.totals[cur.c] += evaluate(cur.s, st.me);
+                    st.counts[cur.c]++;
                 }
                 catch { }
+                st.cur = null;
+                continue;
             }
-            if (count && total / count > bestValue) {
-                bestValue = total / count;
-                best = a;
+            if (st.tries.reduce((a, b) => a + b, 0) >= total)
+                return true;
+            const c = st.next;
+            st.next = (st.next + 1) % st.cands.length;
+            if (st.tries[c] >= ROLLOUTS)
+                continue;
+            st.tries[c]++;
+            try {
+                const s = Citadels.step(determinize(g, st.me, r), st.cands[c], st.me);
+                st.cur = { c, s, round: s.round, n: 0 };
             }
+            catch { }
+            used++;
         }
+        return !st.cur && st.tries.reduce((a, b) => a + b, 0) >= total;
+    }
+    function searchPick(st) {
+        let best = st.base, bestValue = -Infinity;
+        st.cands.forEach((a, c) => { if (st.counts[c] && st.totals[c] / st.counts[c] > bestValue) { bestValue = st.totals[c] / st.counts[c]; best = a; } });
         return best;
     }
+    function searchAI(g, base) {
+        const st = searchStart(g, base);
+        if (!st)
+            return base;
+        searchStep(g, st);
+        return searchPick(st);
+    }
+    Citadels.searchStart = searchStart;
+    Citadels.searchStep = searchStep;
+    Citadels.searchPick = searchPick;
+    Citadels.baseAI = (g) => chooseAI(aiView(g), n => Citadels.aiRand(g, n));
     function ai(g) { const base = chooseAI(aiView(g), n => Citadels.aiRand(g, n)); return g.players[g.active].level === 'hard' ? searchAI(g, base) : base; }
     Citadels.ai = ai;
 })(Citadels || (Citadels = {}));

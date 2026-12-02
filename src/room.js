@@ -5,7 +5,10 @@ import { viewFor, publicAction } from './view.js';
 
 const AI_NAMES = ['로빈', '엘리너', '오스카', '미라', '테오', '루나', '레오', '하나', '도윤', '세아'];
 const SECONDS = [0, 60, 90, 120, 180];
-const OFFLINE_GRACE = 45000; // 시간 제한이 없을 때, 접속이 끊긴 사람 차례를 AI가 대신하기까지 기다리는 시간
+const OFFLINE_GRACE = 45000;
+const SLICE_STEPS = 25;   // 어려움 AI 검색 한 조각의 모의 step 수 (무료 플랜 CPU 10ms 안쪽)
+const SLICE_GAP = 8;      // 조각 사이 간격(ms)
+const SEARCH_CAP = 3000;  // 이 시간이 지나면 지금까지 가장 좋은 수를 둔다 // 시간 제한이 없을 때, 접속이 끊긴 사람 차례를 AI가 대신하기까지 기다리는 시간
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const token = () => { const b = new Uint8Array(18); crypto.getRandomValues(b); return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const cleanName = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 18);
@@ -20,7 +23,7 @@ export class Room extends DurableObject {
 
   async save() { await this.ctx.storage.put('room', this.room); }
 
-  levels() { return this.env.ALLOW_HARD_AI === '1' ? ['easy', 'normal', 'hard'] : ['easy', 'normal']; }
+  levels() { return ['easy', 'normal', 'hard']; }
 
   cleanSettings(s = {}, old = {}) {
     const pick = (v, list, d) => list.includes(v) ? v : d;
@@ -113,7 +116,7 @@ export class Room extends DurableObject {
     if (key !== r.turnKey) { r.turnKey = key; r.deadline = r.settings.seconds ? Date.now() + r.settings.seconds * 1000 : 0; }
     const s = r.seats[g.active];
     let at;
-    if (s.ai || s.left) at = Date.now() + (g.phase === 'draft' || g.phase === 'discard' ? 450 : 750);
+    if (s.ai || s.left) { r.turnAt = r.turnAt && r.turnKeyAt === key ? r.turnAt : Date.now(); r.turnKeyAt = key; at = g.players[g.active].level === 'hard' && s.ai ? Date.now() + SLICE_GAP : r.turnAt + this.pace(g); }
     else {
       const away = !this.online(g.active);
       if (away && !s.offAt) s.offAt = Date.now();
@@ -125,6 +128,8 @@ export class Room extends DurableObject {
     await this.ctx.storage.setAlarm(Math.max(Date.now() + 50, at));
   }
 
+  pace(g) { return g.phase === 'draft' || g.phase === 'discard' ? 450 : 750; }
+
   async alarm() {
     const r = this.room;
     if (!r || r.status !== 'playing' || !r.g || r.g.phase === 'finished') return;
@@ -132,7 +137,26 @@ export class Room extends DurableObject {
     const due = s.ai || s.left || (r.deadline && now >= r.deadline - 30) || (!this.online(g.active) && s.offAt && now >= s.offAt + OFFLINE_GRACE - 30);
     if (!due) { await this.schedule(); return; }
     let a;
-    try { a = C.ai(g); } catch { return; }
+    try {
+      if ((s.ai || s.left) && s.ai && g.players[g.active].level === 'hard') {
+        // 어려움 AI: 검색을 여러 알람 조각으로 나눠 돌린다 (각 호출 CPU 10ms 이내).
+        if (now - (r.turnAt || now) > SEARCH_CAP + 2000) { this.search = null; a = C.baseAI(g); await this.apply(g.active, a); return; } // 검색이 계속 실패하면 보통 수로 대신
+        if (!this.search || this.search.version !== g.version) {
+          const base = C.baseAI(g), st = C.searchStart(g, base);
+          this.search = { version: g.version, st, pick: st ? null : base, at: Date.now() };
+        }
+        const S = this.search;
+        if (!S.pick) {
+          const done = C.searchStep(g, S.st, SLICE_STEPS);
+          if (done || now - S.at > SEARCH_CAP) S.pick = C.searchPick(S.st);
+          else { await this.ctx.storage.setAlarm(Date.now() + SLICE_GAP); return; }
+        }
+        const ready = (r.turnAt || S.at) + this.pace(g);
+        if (Date.now() < ready) { await this.ctx.storage.setAlarm(ready); return; }
+        a = S.pick; this.search = null;
+      }
+      else a = s.ai || s.left ? (g.players[g.active].level === 'hard' ? C.baseAI(g) : C.ai(g)) : C.baseAI(g);
+    } catch { this.search = null; return; }
     await this.apply(g.active, a);
   }
 

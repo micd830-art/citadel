@@ -336,7 +336,7 @@ var CitadelsUI;
     }
     function onlineHome() {
         const rooms = Object.entries(savedRooms()).sort((a, b) => b[1].at - a[1].at).slice(0, 3);
-        return `<div class="online"><div class="go2">${btn('친구와 방 만들기', 'netcreate', undefined, 'gold')}</div><form class="joinf" id="joinform"><input id="joincode" class="codein" maxlength="5" autocomplete="off" placeholder="방 코드" value="${esc(joinCode)}" aria-label="방 코드"><button class="btn line dark" type="submit">코드로 들어가기</button></form>${rooms.length ? `<div class="back">${rooms.map(([c]) => btn(`방 ${esc(c)} 다시 들어가기`, 'netresume', undefined, 'line dark').replace('data-action="netresume"', `data-action="netresume" data-code="${esc(c)}"`)).join('')}</div>` : ''}${netError ? `<p class="notice" role="alert">${esc(netError)}</p>` : ''}</div>`;
+        return `<div class="online"><div class="go2">${btn('방 만들기', 'netcreate', undefined, 'gold')}</div><form class="joinf" id="joinform"><input id="joincode" class="codein" maxlength="5" autocomplete="off" placeholder="방 코드" value="${esc(joinCode)}" aria-label="방 코드"><button class="btn line dark" type="submit">코드로 들어가기</button></form>${rooms.length ? `<div class="back">${rooms.map(([c]) => btn(`방 ${esc(c)} 다시 들어가기`, 'netresume', undefined, 'line dark').replace('data-action="netresume"', `data-action="netresume" data-code="${esc(c)}"`)).join('')}</div>` : ''}${netError ? `<p class="notice" role="alert">${esc(netError)}</p>` : ''}</div>`;
     }
     function chatPanel() {
         if (mode !== 'online' || !net) return '';
