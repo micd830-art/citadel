@@ -153,6 +153,10 @@ button.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .chip{color:var(--cream);font-size:13px;padding:3px 10px;border-radius:20px;background:rgba(20,14,10,.3)}
 .msg{flex:1 1 220px;color:var(--soft);font-size:13px}
 .bar nav{display:flex;gap:6px;flex-wrap:wrap}
+.chip.sw{display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+.chip.sw .swi{width:13px;height:13px;color:var(--gold)}
+.chip.sw b{font-weight:600;min-width:3.6ch}
+.paused .chip.sw{opacity:.55}
 .plate{background:var(--plate);color:#3A2A1E;padding:4px 12px;border-radius:4px;font-size:16px;font-weight:700;box-shadow:0 2px 0 var(--edge);word-break:keep-all;overflow-wrap:anywhere;line-height:1.3}
 .plate.on{background:var(--gold);box-shadow:0 2px 0 var(--edge),0 0 0 4px rgba(244,210,122,.3)}
 .ohead{display:flex;align-items:center;gap:8px}
@@ -185,8 +189,11 @@ button.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .dpile i:nth-child(1){left:6px;top:6px}.dpile i:nth-child(2){left:3px;top:3px}.dpile i:nth-child(3){left:0;top:0}
 .outs{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:150px}
 .center{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0}
-.tbar{width:min(520px,100%);height:3px;border-radius:2px;background:rgba(241,228,197,.15);overflow:hidden}
+.tbar{width:min(520px,100%);height:4px;border-radius:2px;background:rgba(241,228,197,.15);overflow:hidden}
 #timebar{height:100%;background:var(--gold);transition:width .25s linear}
+#timebar.urgent{background:#E2412E;box-shadow:0 0 8px rgba(226,65,46,.9);animation:tpulse 1s ease-in-out infinite}
+.tbar:has(#timebar.urgent){background:rgba(226,65,46,.22)}
+@keyframes tpulse{50%{opacity:.72}}
 .track{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .tk{display:flex;flex-direction:column;align-items:center;gap:3px;width:66px}
 .tk .disc{width:46px;height:46px;border-radius:50%;background:#D9BC8C;border:3px solid #E6D2A8;box-shadow:0 3px 0 #6B4E2E,inset 0 -4px 0 rgba(0,0,0,.12),inset 0 0 0 5px color-mix(in srgb,var(--s) 22%,transparent);display:grid;place-items:center;font-size:20px;font-weight:700;color:#3A2A1E}
@@ -301,6 +308,11 @@ button.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .pad td.tot{position:relative;font-size:31px}
 .pad td.tot svg{position:absolute;left:50%;top:50%;width:60px;height:42px;margin:-21px 0 0 -30px}
 .sign{margin:14px 0 0 30px;font-size:32px;color:#B23A2E}
+.medal{flex:none;width:30px;height:40px;margin:-9px 0 -3px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))}
+.medal.none{display:inline-block;filter:none}
+.took{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 12px;border-radius:20px;background:rgba(20,14,10,.3);color:var(--soft);font-size:14px}
+.took b{color:var(--cream);font-weight:600}
+.took .swi{width:15px;height:15px;color:var(--gold)}
 .again{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 /* ---------- dialog ---------- */
 .overlay{position:fixed;inset:0;background:rgba(14,9,6,.58);display:grid;place-items:center;padding:20px;z-index:50}
@@ -1602,7 +1614,7 @@ var CitadelsUI;
     const save = (key, x) => { try { localStorage.setItem(key, JSON.stringify(x)); } catch { } };
     let prefs = { name: '', volume: 45, speed: 1, ...read(PREF) };
     let g = null, selected = null, replacing = false, replaceIds = new Set();
-    let aiTimer = null, deadline = 0, clockKey = '', paused = false, pauseLeft = 0;
+    let aiTimer = null, deadline = 0, clockKey = '', paused = false, pauseLeft = 0, playAcc = 0, playSince = 0, netBase = 0;
     let confirmAction = null, modal = '', soundCtx = null, toast = '', toastId = null, scene = 'home';
     let settings = { count: 4, goal: 8, goalMode: 'edition2016', seconds: 90, level: 'normal', extra: false, roleMode: 'classic', roleIds: [1, 2, 3, 4, 5, 6, 7, 8, 9], districtMode: 'classic', districtIds: [...C.classicUniqueIds], ...(read(PREF)?.settings ?? {}) };
     settings.districtIds = (settings.districtIds ?? []).filter(id => C.uniqueIds.includes(id));
@@ -1673,6 +1685,14 @@ var CitadelsUI;
         return `<${tag} class="card face rc ${sz}${o.muted ? ' muted' : ''}${o.glow ? ' glow' : ''}${o.sel ? ' sel' : ''}${o.cls ? ' ' + o.cls : ''}" data-r="${r}" ${o.action ? `data-action="${o.action}" data-value="${r}"` : ''} title="${esc(C.rank(r) + '번 ' + C.roles[r][0] + ' · ' + C.roles[r][1])}"><span class="pic"><img src="${roleSrc(r)}" alt="" draggable="false" loading="lazy"></span><span class="seal" style="background:${seal(r)}">${C.rank(r)}</span><b class="nm">${C.roles[r][0]}</b>${sz === 'lg' || sz === 'md' ? `<small>${esc(C.roles[r][1])}</small>` : ''}${o.tag ? `<em class="tag">${o.tag}</em>` : ''}</${tag}>`;
     }
     const back = (kind = 'role', cls = '') => `<div class="back-${kind} ${cls}"></div>`;
+    const WATCH = '<svg class="swi" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9.3" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.3 1.5h3.4M8 1.5v2.3M8 9.3V6.4M12.4 4.5l1.1-1.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    const MEDALS = { 1: ['금메달', '#EDC45C', '#B07F22', '#6E4A0E'], 2: ['은메달', '#E0E4E8', '#939DA6', '#4A545C'], 3: ['동메달', '#D79462', '#94552A', '#5A2F12'] };
+    // 1·2·3등 메달. 2인은 금메달만, 3인은 금·은메달까지 준다.
+    function medal(place, n) {
+        if (place > Math.min(3, n - 1)) return '<span class="medal none" aria-hidden="true"></span>';
+        const [label, face, rim, ink] = MEDALS[place];
+        return `<svg class="medal" viewBox="0 0 30 40" role="img" aria-label="${label}"><title>${label}</title><path d="M5.5 0h7.5l5.5 15h-7.5z" fill="#B23A2E"/><path d="M24.5 0H17l-5.5 15H19z" fill="#7E241B"/><circle cx="15" cy="26" r="12.6" fill="${rim}"/><circle cx="15" cy="26" r="10.2" fill="${face}"/><circle cx="15" cy="26" r="8.4" fill="none" stroke="${rim}" stroke-opacity=".45" stroke-width=".9"/><path d="M8.2 23a7.6 7.6 0 0 1 5.4-5.4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.7" stroke-linecap="round"/><text x="15" y="30.6" text-anchor="middle" font-size="13" font-weight="700" fill="${ink}" font-family="Georgia,'Times New Roman',serif">${place}</text></svg>`;
+    }
     function btn(text, type, value, cls = '') { return `<button class="btn ${cls}" data-action="${type}" ${value === undefined ? '' : `data-value="${value}"`}>${text}</button>`; }
     // ---------- sound / toast ----------
     let noiseBuf = null;
@@ -1693,9 +1713,46 @@ var CitadelsUI;
             else if (kind === 'destroy') { hiss(ctx, t0, .14 * v, .45, 'lowpass', 900); tone(ctx, t0, 120, .12 * v, .35, 'triangle', 45); for (let k = 1; k < 5; k++) hiss(ctx, t0 + k * .07 + Math.random() * .04, .05 * v, .06, 'bandpass', 700 + Math.random() * 900, 2); }
             else if (kind === 'crown') { [660, 880, 1320].forEach((f, k) => tone(ctx, t0 + k * .06, f, .04 * v, .7)); }
             else if (kind === 'swoosh') { const n = noise(ctx), fl = ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.Q.value = 1.2; fl.frequency.setValueAtTime(3200, t0); fl.frequency.exponentialRampToValueAtTime(500, t0 + .32); n.connect(fl); env(ctx, fl, t0, .09 * v, .06, .28); n.start(t0); n.stop(t0 + .4); }
+            else if (kind === 'bang') { tone(ctx, t0, 120, .24 * v, .42, 'sine', 40); tone(ctx, t0, 75, .14 * v, .55, 'triangle', 32); const n = noise(ctx), fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = .7; fl.frequency.setValueAtTime(4200, t0); fl.frequency.exponentialRampToValueAtTime(240, t0 + .45); n.connect(fl); env(ctx, fl, t0, .2 * v, .006, .48); n.start(t0); n.stop(t0 + .58); hiss(ctx, t0 + .015, .05 * v, .07, 'highpass', 3200); }
+            else if (kind === 'tick') { tone(ctx, t0, 1320, .05 * v, .07); }
             else if (kind === 'knife') { hiss(ctx, t0, .06 * v, .18, 'highpass', 3500); tone(ctx, t0, 1800, .02 * v, .25, 'sine', 900); }
             else { tone(ctx, t0, 420, .04 * v, .06, 'sine', 300); }
         } catch { }
+    }
+    // ---------- countdown voice (내 차례 마지막 10초) ----------
+    // 기기에 들어 있는 한국어 음성으로 "십 … 일"을 읽고, 0초에 작게 "펑" 터진다. 한국어 음성이 없으면 짧은 똑딱 소리로 대신한다.
+    const KO_NUM = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구', '십'];
+    const TTS = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
+    let koVoice, said = -1, voiceReady = false;
+    function pickVoice() {
+        if (koVoice !== undefined) return koVoice;
+        try {
+            const vs = TTS ? TTS.getVoices().filter(v => /^ko/i.test(v.lang)) : [];
+            if (!vs.length) return null;
+            const score = v => (/natural|neural|online/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 2 : 0) + (/yuna|sunhi|heami|injoon|siri/i.test(v.name) ? 1 : 0) + (v.localService ? .5 : 0);
+            koVoice = vs.sort((a, b) => score(b) - score(a))[0];
+        } catch { return null; }
+        return koVoice;
+    }
+    try { TTS?.addEventListener?.('voiceschanged', () => { koVoice = undefined; }); } catch { }
+    function unlockVoice() { if (voiceReady || !TTS) return; voiceReady = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; TTS.speak(u); } catch { } }
+    function hush() { try { if (TTS && (TTS.speaking || TTS.pending)) TTS.cancel(); } catch { } }
+    function say(n) {
+        if (!prefs.volume || prefs.voice === false) return;
+        const v = pickVoice();
+        if (!v) { snd('tick'); return; }
+        try {
+            const u = new SpeechSynthesisUtterance(KO_NUM[n]); u.voice = v; u.lang = v.lang; u.rate = 1.15; u.volume = Math.min(1, prefs.volume / 60);
+            const busy = TTS.speaking || TTS.pending;
+            if (busy) { TTS.cancel(); setTimeout(() => { if (said === n) TTS.speak(u); }, 30); } else TTS.speak(u);
+        } catch { snd('tick'); }
+    }
+    function countdown(left) {
+        const mine = scene === 'game' && g && g.phase !== 'finished' && !paused && deadline && g.active === ME && !g.players[ME]?.ai && !(mode === 'online' && net?.room?.status !== 'playing');
+        if (!mine || left > 10) { if (said !== -1) { said = -1; hush(); } return; }
+        if (left === said) return;
+        said = left;
+        if (left === 0) { hush(); snd('bang'); } else say(left);
     }
     // ---------- table motion ----------
     const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
@@ -1810,8 +1867,19 @@ var CitadelsUI;
         if (el) { el.textContent = t; el.hidden = false; }
         if (impact) { const table = document.querySelector('.table'); table?.classList.remove('hit'); requestAnimationFrame(() => table?.classList.add('hit')); }
     }
+    // ---------- stopwatch (판 전체 경과 시간) ----------
+    function playMs() {
+        if (mode === 'online') { const r = net?.room; if (!r || typeof r.elapsed !== 'number') return null; return r.running ? Math.max(0, Date.now() - netBase) : r.elapsed; }
+        return playAcc + (playSince ? Date.now() - playSince : 0);
+    }
+    function playHold() { if (playSince) { playAcc += Date.now() - playSince; playSince = 0; } }
+    function playRun() { if (!playSince) playSince = Date.now(); }
+    const two = (x) => String(x).padStart(2, '0');
+    function fmtTime(ms) { const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60; return h ? `${h}:${two(m)}:${two(t % 60)}` : `${m}:${two(t % 60)}`; }
+    function fmtLong(ms) { const t = Math.max(1, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, x = t % 60; return [h && `${h}시간`, m && `${m}분`, x && `${x}초`].filter(Boolean).join(' '); }
+    function updateWatch() { const el = document.getElementById('sw'); if (!el) return; const ms = playMs(), t = ms === null ? '' : fmtTime(ms); if (el.textContent !== t) el.textContent = t; }
     // ---------- clock ----------
-    function remember() { if (g && mode === 'local') save(STORE, { g, held, remaining: paused ? pauseLeft : deadline ? Math.max(0, deadline - Date.now()) : 0, paused }); }
+    function remember() { if (g && mode === 'local') save(STORE, { g, held, remaining: paused ? pauseLeft : deadline ? Math.max(0, deadline - Date.now()) : 0, paused, play: playMs() }); }
     function clock(reset = false) {
         if (!g || g.phase === 'finished' || mode !== 'local') return;
         const key = `${g.round}:${g.role}:${g.draftIndex}:${g.active}`;
@@ -1834,7 +1902,8 @@ var CitadelsUI;
             el.classList.toggle('urgent', !!deadline && left <= 10);
         }
         const bar = document.getElementById('timebar');
-        if (bar) { const w = deadline ? `${Math.min(100, left / g.settings.seconds * 100)}%` : '100%'; if (bar.style.width !== w) bar.style.width = w; }
+        if (bar) { const w = deadline ? `${Math.min(100, left / g.settings.seconds * 100)}%` : '100%'; if (bar.style.width !== w) bar.style.width = w; bar.classList.toggle('urgent', !!deadline && left <= 10); }
+        countdown(deadline ? left : 99);
     }
     function schedule() {
         if (aiTimer !== null) clearTimeout(aiTimer);
@@ -1845,8 +1914,8 @@ var CitadelsUI;
         }
     }
     function tick() {
-        if (scene !== 'game' || !g || paused || g.phase === 'finished') return;
-        updateClock();
+        if (scene !== 'game' || !g || paused || g.phase === 'finished') { if (said !== -1) { said = -1; hush(); } return; }
+        updateClock(); updateWatch();
         if (mode !== 'local') return;
         if (deadline && Date.now() >= deadline && !g.players[g.active].ai) {
             modal = ''; confirmAction = null;
@@ -1876,6 +1945,7 @@ var CitadelsUI;
             const old = g, snap = snapshot();
             g = C.step(g, a);
             C.invariant(g);
+            if (g.phase === 'finished') playHold();
             clock(); remember();
             present(old, a, snap);
         } catch (e) { flash(e.message); render(); }
@@ -1932,6 +2002,7 @@ var CitadelsUI;
         if (m.t === 'chat') { chat = [...chat, { ...m.m, rt: Date.now() }].slice(-1000); renderChat(); clearTimeout(tickT); tickT = setTimeout(renderChat, 10100); return; }
         if (m.t !== 'snap') return;
         net.room = m.room; ME = m.room.you;
+        if (typeof m.room.elapsed === 'number') { const b = Date.now() - m.room.elapsed; if (!m.room.running || !netBase || Math.abs(b - netBase) > 1500) netBase = b; }
         if (!m.view) { if (scene !== 'home') { scene = 'lobby'; g = null; } render(); return; }
         const old = scene === 'game' && g ? g : null, snap = old ? snapshot() : null;
         g = m.view; scene = 'game';
@@ -2055,7 +2126,7 @@ ${btn('방에서 나가기', 'netleave-ask', undefined, 'line')}${net.status !==
         const extra = settings.roleMode === 'custom' && settings.count >= 4 && settings.count <= 7 ? settings.extra : false;
         try { g = C.create({ ...settings, extra, roleIds: [...settings.roleIds], districtIds: [...settings.districtIds], name: n, seed: entropy[0], entropy: Array.from(entropy) }); }
         catch (e) { setupError = e.message; render(); return; }
-        setupError = ''; scene = 'game'; paused = false; modal = ''; selected = null; reveal = null; log = []; draftSel = null; clockKey = ''; clock(true); remember(); render();
+        setupError = ''; scene = 'game'; paused = false; modal = ''; selected = null; reveal = null; log = []; draftSel = null; clockKey = ''; playAcc = 0; playSince = Date.now(); clock(true); remember(); render();
     }
     // ---------- home ----------
     const opt = (key, v, label, on) => `<button class="opt${on ? ' on' : ''}" data-action="opt" data-key="${key}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
@@ -2187,7 +2258,7 @@ ${roleCustom}${distCustom}${setupError ? `<p class="notice" role="alert">${esc(s
         const s = g, p = s.players[ME], a = legalNow(), mine = s.active === ME && s.phase === 'action';
         const others = seatOrder().map(i => opponent(i)).join('');
         return `<div class="wood game${mode === 'online' ? ' net' : ''}"><div class="felt table${paused ? ' paused' : ''}">
-<header class="bar"><span class="logo serif">Citadel</span><span class="chip">라운드 ${s.round}</span><span class="chip">목표 ${s.settings.goal}채</span><span class="msg">${esc(s.message)}</span><span class="tslot"><span id="toast" class="toast" ${toast ? '' : 'hidden'}>${esc(toast)}</span></span>${mode === 'online' ? `<span class="chip net ${net?.status === 'open' ? 'ok' : 'bad'}">방 ${esc(net?.code ?? '')} · ${net?.status === 'open' ? '연결됨' : '다시 연결 중'}</span>` : ''}<nav>${btn('설명서', 'guide', undefined, 'tab')}${btn('설정', 'settings', undefined, 'tab')}${mode === 'local' ? btn(paused ? '계속' : '멈춤', 'pause', undefined, 'tab') : ''}${btn('나가기', 'leave', undefined, 'tab')}</nav></header>
+<header class="bar"><span class="logo serif">Citadel</span><span class="chip">라운드 ${s.round}</span><span class="chip">목표 ${s.settings.goal}채</span>${playMs() === null ? '' : `<span class="chip sw" title="플레이 시간">${WATCH}<b id="sw" aria-label="플레이 시간">${fmtTime(playMs())}</b></span>`}<span class="msg">${esc(s.message)}</span><span class="tslot"><span id="toast" class="toast" ${toast ? '' : 'hidden'}>${esc(toast)}</span></span>${mode === 'online' ? `<span class="chip net ${net?.status === 'open' ? 'ok' : 'bad'}">방 ${esc(net?.code ?? '')} · ${net?.status === 'open' ? '연결됨' : '다시 연결 중'}</span>` : ''}<nav>${btn('설명서', 'guide', undefined, 'tab')}${btn('설정', 'settings', undefined, 'tab')}${mode === 'local' ? btn(paused ? '계속' : '멈춤', 'pause', undefined, 'tab') : ''}${btn('나가기', 'leave', undefined, 'tab')}</nav></header>
 <div class="opps n${s.players.length - 1}">${others}</div>
 <div class="mid"><div class="stock"><div class="bank"><div class="tray" data-k="bank">${coins(8, 'heap')}</div><span>은행</span></div><div class="deck"><div class="dpile" data-k="deck"><i class="back-dist"></i><i class="back-dist"></i><i class="back-dist"></i></div><span>건물 덱 ${dc(s)}장</span></div></div>
 <div class="center" data-k="stage"><div class="tbar"><div id="timebar"></div></div>${track()}${stage(a)}</div>
@@ -2201,8 +2272,9 @@ ${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>�
         const byName = (n) => g.players.find(p => p.name === n);
         const sub = second ? `${top.total}점 · ${second.place}위 ${esc(josa(second.name, '와과'))} ${top.total - second.total}점 차` : `${top.total}점`;
         const firstName = g.first !== null && g.first !== undefined ? g.players[g.first].name : '';
-        return `<div class="wood game"><div class="felt table result"><div class="cities">${sc.map(x => { const p = byName(x.name); return `<div class="rc-row"><div class="ohead"><span class="plate serif${x.place === 1 ? ' on' : ''}">${esc(x.name)}</span><span class="note">${x.place}위 · 건물 ${p.city.length}채</span></div><div class="row">${p.city.map(c => card(c, { size: sc.length <= 6 ? 'rs' : 'xs' })).join('')}</div></div>`; }).join('')}</div>
-<div class="win">${mode === 'online' && net?.room?.status === 'ended' ? '<p class="endnote">사람이 1명만 남아 판이 중도에 끝났습니다. 지금까지의 점수입니다.</p>' : ''}<div class="champ"><span class="serif kicker">우승자</span><div class="who">${CROWN(46)}<span class="serif">${esc(w.map(x => x.name).join(' · '))}</span></div><span class="gap">${w.length > 1 ? `${top.total}점 공동 우승` : sub}</span></div>
+        const took = playMs();
+        return `<div class="wood game"><div class="felt table result"><div class="cities">${sc.map(x => { const p = byName(x.name); return `<div class="rc-row"><div class="ohead">${medal(x.place, sc.length)}<span class="plate serif${x.place === 1 ? ' on' : ''}">${esc(x.name)}</span><span class="note">${x.place}위 · 건물 ${p.city.length}채</span></div><div class="row">${p.city.map(c => card(c, { size: sc.length <= 6 ? 'rs' : 'xs' })).join('')}</div></div>`; }).join('')}</div>
+<div class="win">${mode === 'online' && net?.room?.status === 'ended' ? '<p class="endnote">사람이 1명만 남아 판이 중도에 끝났습니다. 지금까지의 점수입니다.</p>' : ''}<div class="champ"><span class="serif kicker">우승자</span><div class="who">${CROWN(46)}<span class="serif">${esc(w.map(x => x.name).join(' · '))}</span></div><span class="gap">${w.length > 1 ? `${top.total}점 공동 우승` : sub}</span>${took === null ? '' : `<span class="took">${WATCH}플레이 시간 <b>${fmtLong(took)}</b></span>`}</div>
 <div class="pad"><i class="tape"></i><p class="serif t">Citadel 점수표</p><p class="m">${g.round}라운드 · 완성 목표 ${g.settings.goal}채${firstName ? ' · ' + esc(firstName) + ' 처음 완성' : ''}</p><table><thead><tr><th>이름</th><th>건물</th><th>다섯 유형</th><th>완성</th><th>특수</th><th>합계</th></tr></thead><tbody>${sc.map(x => `<tr><td class="serif">${esc(x.name)}</td><td class="pen">${x.base}</td><td class="pen">${x.diversity}</td><td class="pen">${x.complete}</td><td class="pen">${x.extra}</td><td class="pen tot">${x.total}${x.place === 1 ? '<svg viewBox="0 0 64 44" aria-hidden="true"><path d="M8 26 C4 10 30 3 48 7 C62 11 60 33 40 38 C22 42 6 36 9 22" fill="none" stroke="#B23A2E" stroke-width="2.2" stroke-linecap="round"/></svg>' : ''}</td></tr>`).join('')}</tbody></table><p class="pen sign">우승자: ${esc(w.map(x => x.name).join(', '))}</p></div>
 <div class="again">${mode === 'online' ? (net?.room?.host === ME ? btn('같은 자리로 한 판 더', 'rmatch', undefined, 'gold') : '<span class="waitr">방장이 다음 판을 열면 함께 이어집니다</span>') + btn('방에서 나가기', 'netleave', undefined, 'line light') : btn('같은 설정으로 한 판 더', 'rematch', undefined, 'gold') + btn('방명록으로', 'home', undefined, 'line light')}</div></div></div></div>`;
     }
@@ -2239,7 +2311,7 @@ ${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>�
         }
         else body = `<section><h3 class="serif">테이블 보는 법</h3><ul><li><b>위쪽</b>은 상대 자리입니다. 이름표 옆에 금화와 손패 수, 아래에 직업 카드와 지은 건물이 놓입니다. 금색 이름표가 지금 차례인 사람입니다.</li><li><b>가운데 원판</b>은 직업 순서입니다. 금색 테두리가 지금 부르는 직업이고, 아래 작은 글씨에 공개한 사람, 암살·도둑 표적, 제외 여부가 적힙니다.</li><li><b>왼쪽</b>은 은행과 건물 덱, <b>오른쪽</b>은 이번 라운드에서 빠진 직업입니다.</li><li><b>아래쪽</b>은 내 자리입니다. 내 직업, 금화, 도시, 손패가 놓입니다.</li></ul></section>
 <section><h3 class="serif">하는 법</h3><ul><li><b>직업 고르기:</b> 가운데 펼쳐진 카드 중 하나를 누릅니다.</li><li><b>자원:</b> ‘은행에서 금화 2개’ 또는 ‘덱에서 2장 보고 1장’을 누릅니다.</li><li><b>건설:</b> 손패 카드를 눌러 고른 뒤 ‘건설하기’를 누르거나, 카드를 내 도시로 끌어다 놓습니다. 흐리게 보이는 카드는 지금 지을 수 없는 카드입니다.</li><li><b>능력:</b> 가운데 판의 버튼을 누릅니다. 되돌릴 수 없는 행동은 한 번 더 묻습니다.</li><li><b>턴 마치기:</b> 다 했으면 내 자리의 ‘턴 마치기’를 누릅니다.</li></ul></section>
-<section><h3 class="serif">시간과 저장</h3><ul><li>한 턴 시간을 정했다면 이름표 옆에 남은 시간이 나옵니다. 시간이 다 되면 AI가 대신 둡니다.</li><li>‘멈춤’을 누르면 시계와 AI가 멈춥니다.</li><li>판은 이 기기에 자동으로 저장됩니다. ‘나가기 → 잠시 나가기’ 뒤 방명록에서 이어서 할 수 있고, ‘종료’를 고르면 판이 끝나고 저장도 지워집니다.</li></ul></section>`;
+<section><h3 class="serif">시간과 저장</h3><ul><li>한 턴 시간을 정했다면 이름표 옆에 남은 시간이 나옵니다. 시간이 다 되면 AI가 대신 둡니다.</li><li>남은 시간이 10초가 되면 시간 막대가 빨갛게 바뀌고 ‘십, 구, 팔 … 일’ 음성이 나옵니다. 0초가 되면 ‘펑’ 소리와 함께 AI가 대신 둡니다. 그 전에 차례를 마치면 음성도 바로 멈춥니다. 음성은 설정에서 끌 수 있습니다.</li><li>‘멈춤’을 누르면 시계와 AI가 멈춥니다.</li><li>위쪽 막대의 초시계는 판을 시작한 뒤 흐른 시간입니다. 혼자 하는 판에서는 ‘멈춤’이나 ‘잠시 나가기’ 동안 함께 멈춥니다. 판이 끝나면 결과 화면에 전체 플레이 시간이 나옵니다.</li><li>판은 이 기기에 자동으로 저장됩니다. ‘나가기 → 잠시 나가기’ 뒤 방명록에서 이어서 할 수 있고, ‘종료’를 고르면 판이 끝나고 저장도 지워집니다.</li></ul></section>`;
         return `<h2 class="serif">설명서</h2><nav class="gtabs" role="tablist">${tabs.map(([k, l]) => `<button class="gt${guideTab === k ? ' on' : ''}" role="tab" aria-selected="${guideTab === k}" data-action="gtab" data-tab="${k}">${l}</button>`).join('')}</nav><div class="gbody">${body}</div>${btn('닫기', 'close', undefined, 'ink wide')}`;
     }
     function dialog() {
@@ -2247,7 +2319,7 @@ ${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>�
         let body = '';
         if (modal === 'confirm' && confirmAction) body = `<h2 class="serif">${titleOf(confirmAction)}</h2><p>${esc(nameOf(confirmAction))}${nameOf(confirmAction) ? ' · ' : ''}${confirmAction.type === 'end' ? esc(endHint) + ' 그래도 턴을 마칠까요?' : '이대로 할까요?'}</p><div class="dbtn">${btn('취소', 'close', undefined, 'line')}${btn('확정', 'confirm', undefined, 'ink')}</div>`;
         else if (modal === 'guide') body = guide();
-        else if (modal === 'settings') body = `<h2 class="serif">설정</h2><label class="vol">효과음 <input type="range" id="volume" min="0" max="100" value="${prefs.volume}"></label><div class="vol"><span>AI 속도</span><div class="chips">${[[1.8, '느리게'], [1, '보통'], [0.45, '빠르게']].map(([v, l]) => `<button class="opt${(prefs.speed ?? 1) === v ? ' on' : ''}" data-action="speed" data-v="${v}">${l}</button>`).join('')}</div></div><div class="dbtn">${btn('전체 화면', 'fullscreen', undefined, 'line')}${btn(prefs.volume ? '음소거' : '소리 켜기', 'mute', undefined, 'line')}</div>${btn('닫기', 'close', undefined, 'ink wide')}`;
+        else if (modal === 'settings') body = `<h2 class="serif">설정</h2><label class="vol">효과음 <input type="range" id="volume" min="0" max="100" value="${prefs.volume}"></label><div class="vol"><span>카운트다운 음성</span><div class="chips">${[[1, '켜기'], [0, '끄기']].map(([v, l]) => `<button class="opt${(prefs.voice !== false) === !!v ? ' on' : ''}" data-action="voice" data-v="${v}">${l}</button>`).join('')}</div></div><div class="vol"><span>AI 속도</span><div class="chips">${[[1.8, '느리게'], [1, '보통'], [0.45, '빠르게']].map(([v, l]) => `<button class="opt${(prefs.speed ?? 1) === v ? ' on' : ''}" data-action="speed" data-v="${v}">${l}</button>`).join('')}</div></div><div class="dbtn">${btn('전체 화면', 'fullscreen', undefined, 'line')}${btn(prefs.volume ? '음소거' : '소리 켜기', 'mute', undefined, 'line')}</div>${btn('닫기', 'close', undefined, 'ink wide')}`;
         else if (modal === 'leave' && mode === 'online') body = `<h2 class="serif">자리에서 일어날까요?</h2><div class="leave"><div><b>잠시 나가기</b><p>연결만 끊고 자리는 남겨 둡니다. 방명록의 ‘다시 들어가기’나 초대 링크로 돌아올 수 있습니다. 비운 동안 내 차례는 시간이 다 되면 AI가 대신 둡니다.</p>${btn('잠시 나가기', 'netpause', undefined, 'line')}</div><div><b>종료</b><p>이 판에서 아예 나갑니다. 내 자리는 AI가 이어받고 남은 사람끼리 계속합니다. 사람이 1명만 남으면 판이 끝납니다.</p>${btn('종료', 'resign', undefined, 'danger')}</div></div>${btn('계속하기', 'close', undefined, 'ink wide')}`;
         else if (modal === 'leave') body = `<h2 class="serif">자리에서 일어날까요?</h2><div class="leave"><div><b>잠시 나가기</b><p>이 판을 이 기기에 저장해 두고 방명록으로 갑니다. 방명록에서 ‘하던 판 이어 하기’로 돌아올 수 있습니다.</p>${btn('저장하고 잠시 나가기', 'home', undefined, 'line')}</div><div><b>종료</b><p>이 판에서 아예 나갑니다. 지금은 나 혼자 AI와 하는 판이라 남은 사람이 없으니 판이 바로 끝나고, 저장된 판도 지워집니다.</p>${btn('종료', 'resign', undefined, 'danger')}</div></div>${btn('계속하기', 'close', undefined, 'ink wide')}`;
         return `<div class="overlay"><section class="paper dialog${modal === 'guide' ? ' guide' : ''}" role="dialog" aria-modal="true">${body}</section></div>`;
@@ -2284,6 +2356,7 @@ ${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>�
         else if (el.id === 'volume') { prefs.volume = Number(el.value); save(PREF, prefs); snd(); }
     });
     root.addEventListener('click', e => {
+        unlockVoice();
         const el = e.target.closest('[data-action]');
         if (!el) return;
         const t = el.dataset.action, v = el.dataset.value !== undefined ? Number(el.dataset.value) : undefined;
@@ -2316,6 +2389,7 @@ ${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>�
             try {
                 C.invariant(x.g);
                 g = x.g; settings = settingsFrom(g.settings); scene = 'game'; paused = false; clockKey = ''; reveal = null;
+                playAcc = typeof x.play === 'number' ? x.play : 0; playSince = g.phase === 'finished' ? 0 : Date.now();
                 clock(true);
                 if (g.settings.seconds && x.remaining > 0) deadline = Date.now() + x.remaining;
                 held = x.held ?? null;
@@ -2323,17 +2397,19 @@ ${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>�
             } catch { flash('저장된 판을 되살릴 수 없습니다.'); }
             return;
         }
+        if (t === 'voice') { prefs.voice = el.dataset.v === '1'; save(PREF, prefs); if (!prefs.voice) hush(); render(); return; }
         if (t === 'speed') { prefs.speed = Number(el.dataset.v); save(PREF, prefs); render(); return; }
         if (t === 'gtab') { guideTab = el.dataset.tab; render(); document.querySelector('.gbody')?.scrollTo(0, 0); return; }
         if (t === 'guide' || t === 'settings' || t === 'leave') return openModal(t);
         if (t === 'close') return closeModal();
         if (t === 'confirm' && confirmAction) { const a = confirmAction; modal = ''; confirmAction = null; return perform(a); }
         if (t === 'resign' && mode === 'online') { modal = ''; return leaveOnline(true); }
-        if (t === 'resign') { try { localStorage.removeItem(STORE); } catch { } g = null; scene = 'home'; modal = ''; paused = false; deadline = 0; clockKey = ''; render(); flash('판을 종료했습니다'); return; }
-        if (t === 'home') { remember(); g = null; scene = 'home'; modal = ''; paused = false; deadline = 0; clockKey = ''; render(); return; }
+        if (t === 'resign') { try { localStorage.removeItem(STORE); } catch { } g = null; playAcc = 0; playSince = 0; scene = 'home'; modal = ''; paused = false; deadline = 0; clockKey = ''; render(); flash('판을 종료했습니다'); return; }
+        if (t === 'home') { remember(); g = null; playAcc = 0; playSince = 0; scene = 'home'; modal = ''; paused = false; deadline = 0; clockKey = ''; render(); return; }
         if (t === 'rematch' && g) { settings = settingsFrom(g.settings); return newGame(); }
         if (t === 'pause' && g) {
             paused = !paused;
+            if (paused) { playHold(); said = -1; hush(); } else playRun();
             if (paused) pauseLeft = deadline ? Math.max(0, deadline - Date.now()) : 0;
             else if (deadline) deadline = Date.now() + pauseLeft;
             remember(); render(); return;
@@ -2371,7 +2447,7 @@ ${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>�
     let rz = null;
     window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (scene === 'game' && !modal) render(); }, 150); });
     window.addEventListener('beforeunload', remember);
-    window.setInterval(tick, 250);
+    window.setInterval(tick, 100);
     if (ONLINE) { const h = location.hash.match(/^#r-([A-Z0-9]{5})$/i); if (h) { joinCode = h[1].toUpperCase(); const r = savedRooms()[joinCode]; if (r) joinRoom(joinCode); } }
     render();
 })(CitadelsUI || (CitadelsUI = {}));

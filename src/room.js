@@ -100,6 +100,8 @@ export class Room extends DurableObject {
       settings: r.settings,
       seats: r.seats.map((s, i) => ({ name: s.name, ai: s.ai, left: s.left, online: s.ai || this.online(i) })),
     };
+    // 판 전체 경과 시간(초시계). 서버 시각 기준이라 모두 같은 시간을 본다.
+    if (r.g && r.startedAt) { room.elapsed = Math.max(0, (r.endedAt || Date.now()) - r.startedAt); room.running = r.status === 'playing'; }
     const msg = { t: 'snap', room };
     if (r.g) {
       msg.view = viewFor(r.g, seat);
@@ -176,7 +178,7 @@ export class Room extends DurableObject {
     C.invariant(next);
     r.g = next;
     r.last = { seat, a, v: next.version };
-    if (next.phase === 'finished') { r.status = 'finished'; r.deadline = 0; }
+    if (next.phase === 'finished') { r.status = 'finished'; r.deadline = 0; r.endedAt = Date.now(); }
     await this.schedule();
     await this.save();
     this.broadcast();
@@ -191,7 +193,7 @@ export class Room extends DurableObject {
     const entropy = new Uint32Array(8); crypto.getRandomValues(entropy);
     const g = C.create({ ...st, count: n, roleIds: [...st.roleIds], districtIds: [...st.districtIds], name: r.seats[0].name, seed: entropy[0], entropy: Array.from(entropy) });
     g.players.forEach((p, i) => { p.name = r.seats[i].name; p.ai = r.seats[i].ai; p.level = st.level; });
-    r.g = g; r.status = 'playing'; r.turnKey = ''; r.last = null; r.ended = '';
+    r.g = g; r.status = 'playing'; r.turnKey = ''; r.last = null; r.ended = ''; r.startedAt = Date.now(); r.endedAt = 0;
   }
 
   async webSocketMessage(ws, raw) {
@@ -231,7 +233,7 @@ export class Room extends DurableObject {
         case 'rematch':
           if (!host || (r.status !== 'finished' && r.status !== 'ended')) return;
           r.seats = r.seats.filter(s => !s.ai && !s.left);
-          r.host = 0; r.status = 'lobby'; r.g = null; r.deadline = 0; r.last = null; r.ended = '';
+          r.host = 0; r.status = 'lobby'; r.g = null; r.deadline = 0; r.last = null; r.ended = ''; r.startedAt = 0; r.endedAt = 0;
           r.chatEpoch = (r.chatEpoch ?? 0) + 1;
           this.ctx.storage.sql.exec('DELETE FROM chat WHERE epoch < ?', r.chatEpoch);
           if (r.settings.count < r.seats.length) r.settings.count = r.seats.length;
@@ -266,7 +268,7 @@ export class Room extends DurableObject {
     }
     s.left = true; s.token = '';
     if (r.g) { r.g.players[seat].ai = true; r.g.players[seat].name = s.name + ' (나감)'; }
-    if (r.status === 'playing' && this.humans().length <= 1) { r.status = 'ended'; r.ended = 'left'; r.deadline = 0; await this.ctx.storage.deleteAlarm(); }
+    if (r.status === 'playing' && this.humans().length <= 1) { r.status = 'ended'; r.ended = 'left'; r.deadline = 0; r.endedAt = Date.now(); await this.ctx.storage.deleteAlarm(); }
     if (r.host === seat) { const h = r.seats.findIndex(x => !x.ai && !x.left); if (h >= 0) r.host = h; }
     await this.save();
     if (r.status === 'playing') await this.schedule();
