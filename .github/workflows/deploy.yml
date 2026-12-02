@@ -27,7 +27,14 @@ jobs:
             echo "::error::CLOUDFLARE_API_TOKEN 과 CLOUDFLARE_ACCOUNT_ID 비밀값을 저장소 Settings → Secrets and variables → Actions 에 넣어 주세요."
             exit 1
           fi
-      - uses: actions/checkout@v4
+      # 이 저장소는 SHA-256 방식이라 actions/checkout(SHA-1 전용) 대신 직접 내려받는다.
+      - name: 코드 내려받기
+        run: |
+          git init --object-format=sha256 -q .
+          git remote add origin "https://github.com/${{ github.repository }}"
+          git fetch -q --depth=1 origin "${{ github.sha }}"
+          git checkout -q FETCH_HEAD
+          git log -1 --oneline
       - uses: actions/setup-node@v4
         with:
           node-version: 22
