@@ -346,12 +346,19 @@ var CitadelsUI;
         if (old) present(old, a, snap); else render();
         updateClock();
     }
+    function fitLog() {
+        const ol = document.getElementById('clog'); if (!ol) return;
+        const items = [...ol.children].slice(-5);
+        ol.style.maxHeight = '';
+        if (ol.children.length > 5) { const top = items[0].getBoundingClientRect().top, bottom = items[items.length - 1].getBoundingClientRect().bottom; ol.style.maxHeight = Math.ceil(bottom - top) + 1 + 'px'; }
+        ol.scrollTop = ol.scrollHeight;
+    }
     function renderChat() {
         const old = document.querySelector('.chat'); if (!old) { render(); return; }
         const keep = document.getElementById('chatin'), v = keep?.value ?? '', f = document.activeElement === keep;
         old.outerHTML = chatPanel();
         const ci = document.getElementById('chatin'); if (ci) { ci.value = v; if (f) ci.focus(); }
-        const lg = document.getElementById('clog'); if (lg) lg.scrollTop = lg.scrollHeight;
+        fitLog();
     }
     function leaveOnline(sendLeave) {
         if (net) {
@@ -371,10 +378,10 @@ var CitadelsUI;
     // 지난 대화는 '기록'을 눌렀을 때만 위로 펼친다. 게임 화면 아래에 띠만큼 자리를 비워 두어 판을 가리지 않는다.
     function chatPanel() {
         if (mode !== 'online' || !net) return '';
-        const now = Date.now(), fresh = chat.filter(x => x.rt && now - x.rt < 10000).slice(-4);
+        const now = Date.now(), last = chat[chat.length - 1], fresh = last && last.rt && now - last.rt < 10000;
         const hhmm = (t) => { const d = new Date(t); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
         const line = (x) => `<b>${esc(x.name)}</b> ${esc(x.text)}`;
-        return `<aside class="chat${chatOpen ? ' open' : ''}" aria-label="채팅">${chatOpen ? `<div class="clog"><p class="chd">이번 판 대화 ${chat.length}개</p><ol id="clog">${chat.map(x => `<li class="${x.seat === ME ? 'mine' : ''}"><time>${hhmm(x.at)}</time>${line(x)}</li>`).join('') || '<li class="none">아직 대화가 없습니다. 인사를 건네 보세요.</li>'}</ol></div>` : ''}${window.innerWidth < 760 && !chatOpen ? `<form class="cbar compact" id="chatform"><button type="button" class="cbtn" data-action="chat" aria-expanded="false">채팅</button></form>` : `<form class="cbar" id="chatform"><button type="button" class="cbtn" data-action="chat" aria-expanded="${chatOpen}">${chatOpen ? '접기' : '채팅'}</button><input id="chatin" maxlength="200" autocomplete="off" placeholder="채팅 입력 후 Enter" aria-label="채팅 메시지"></form>`}${!chatOpen && fresh.length ? `<ol class="ctick" aria-live="polite">${fresh.map(x => `<li style="animation-delay:-${((now - x.rt) / 1000).toFixed(2)}s">${line(x)}</li>`).join('')}</ol>` : ''}</aside>`;
+        return `<aside class="chat${chatOpen ? ' open' : ''}" aria-label="채팅">${chatOpen ? `<div class="clog"><ol id="clog">${chat.map(x => `<li class="${x.seat === ME ? 'mine' : ''}"><time>${hhmm(x.at)}</time>${line(x)}</li>`).join('') || '<li class="none">아직 대화가 없습니다. 인사를 건네 보세요.</li>'}</ol></div>` : ''}${window.innerWidth < 760 && !chatOpen ? `<form class="cbar compact" id="chatform"><button type="button" class="cbtn" data-action="chat" aria-expanded="false">채팅</button></form>` : `<form class="cbar" id="chatform"><button type="button" class="cbtn" data-action="chat" aria-expanded="${chatOpen}">${chatOpen ? '접기' : '채팅'}</button><input id="chatin" maxlength="200" autocomplete="off" placeholder="채팅 입력 후 Enter" aria-label="채팅 메시지"></form>`}${!chatOpen && last ? `<ol class="ctick" aria-live="polite"><li class="${fresh ? 'new' : 'old'}">${line(last)}</li></ol>` : ''}</aside>`;
     }
     function lobby() {
         const r = net?.room, s = r?.settings;
@@ -658,7 +665,7 @@ ${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>�
         const inTable = scene === 'game' && g && !(g.phase === 'finished' || (mode === 'online' && net?.room?.status === 'ended'));
         root.innerHTML = (scene === 'home' ? home() : scene === 'lobby' || !g ? lobby() : !inTable ? result() : table()) + dialog() + (inTable ? '' : chatPanel());
         const ci2 = document.getElementById('chatin'); if (ci2) { ci2.value = cv; if (cf) ci2.focus(); }
-        const lg = document.getElementById('clog'); if (lg) lg.scrollTop = lg.scrollHeight;
+        fitLog();
         if (scene === 'game') {
             updateClock();
             const drop = document.getElementById('drop-city');
