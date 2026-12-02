@@ -139,6 +139,11 @@ button.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .chk:has(input:checked){background:rgba(200,40,27,.08)}
 .chk:has(input:checked) span{color:#8E1F14;font-weight:600}
 .chk i{font-style:normal;color:#8C7656;font-weight:400}
+.chk.locked{opacity:.45;cursor:not-allowed}
+.chk.locked:hover{background:none}
+.chk.locked span,.chk.locked i{color:#6E5B45}
+.chk input:disabled{cursor:not-allowed}
+#disthint{margin:6px 0 0}
 .go{display:flex;flex-direction:column;gap:10px;margin-top:6px}
 .go2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .foot{margin:0;font-size:13px;color:#6E5A43;text-align:center}
@@ -2130,10 +2135,21 @@ ${btn('방에서 나가기', 'netleave-ask', undefined, 'line')}${net.status !==
     }
     // ---------- home ----------
     const opt = (key, v, label, on) => `<button class="opt${on ? ' on' : ''}" data-action="opt" data-key="${key}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
+    // 특수 건물 직접 고르기: 14장까지만. 다 고르면 나머지는 잠기고, 하나를 해제해야 다른 것을 고를 수 있다.
+    function distHint(n) { return n > 14 ? `${n}장을 골랐습니다. 14장만 쓸 수 있으니 ${n - 14}장을 해제하세요.` : n === 14 ? '14장을 모두 골랐습니다. 다른 건물로 바꾸려면 고른 것 하나를 먼저 해제하세요.' : `${14 - n}장 더 고르세요.`; }
+    function syncChecks() {
+        const box = root.querySelector('.checks'); if (!box) return;
+        const n = settings.districtIds.length, full = n >= 14;
+        box.classList.toggle('full', full);
+        for (const i of box.querySelectorAll('input[data-district]')) { i.disabled = full && !i.checked; i.closest('.chk')?.classList.toggle('locked', i.disabled); }
+        const lab = document.getElementById('distlab'); if (lab) lab.textContent = `특수 건물 ${n} / 14장 선택`;
+        const hint = document.getElementById('disthint'); if (hint) hint.textContent = distHint(n);
+    }
     function home() {
         const stored = read(STORE), s = settings;
         const roleCustom = s.roleMode === 'custom' ? `<div class="subx"><span class="lab">직업 직접 고르기 · 번호마다 하나</span><div class="grid9">${C.roleGroups.map((ids, i) => { const nine = i === 8, off = nine && s.count === 2, opt9 = nine && s.count >= 4 && s.count <= 7; return `<label><span>${i + 1}번</span><select data-role-rank="${i}" ${off ? 'disabled' : ''}>${off ? '<option>2인은 쓰지 않음</option>' : (opt9 ? `<option value="0" ${!s.extra ? 'selected' : ''}>넣지 않음</option>` : '') + ids.filter(id => roleAllowed(id, s.count)).map(id => `<option value="${id}" ${s.roleIds[i] === id && !(opt9 && !s.extra) ? 'selected' : ''}>${C.roles[id][0]}</option>`).join('')}</select></label>`; }).join('')}</div><p class="hint">9번 직업은 3인·8인에서는 꼭 들어가고, 4~7인에서는 넣을지 고를 수 있습니다(공식 규칙). 여왕은 5인 이상, 황제는 3인 이상에서만 씁니다.</p><div class="hide"></div></div>` : '';
-        const distCustom = s.districtMode === 'custom' ? `<div class="subx"><span class="lab">특수 건물 ${s.districtIds.length} / 14장 선택</span><div class="checks">${C.uniqueIds.map(id => `<label class="chk"><input type="checkbox" data-district="${id}" ${s.districtIds.includes(id) ? 'checked' : ''}><span>${esc(C.defs[id].name)} <i>${C.defs[id].cost}</i></span></label>`).join('')}</div></div>` : '';
+        const dn = s.districtIds.length, dfull = dn >= 14;
+        const distCustom = s.districtMode === 'custom' ? `<div class="subx"><span class="lab" id="distlab">특수 건물 ${dn} / 14장 선택</span><div class="checks${dfull ? ' full' : ''}">${C.uniqueIds.map(id => { const on = s.districtIds.includes(id), off = dfull && !on; return `<label class="chk${off ? ' locked' : ''}"><input type="checkbox" data-district="${id}" ${on ? 'checked' : ''} ${off ? 'disabled' : ''}><span>${esc(C.defs[id].name)} <i>${C.defs[id].cost}</i></span></label>`; }).join('')}</div><p class="hint" id="disthint">${distHint(dn)}</p></div>` : '';
         return `<div class="wood home"><div class="box" aria-hidden="false"><div class="box-in"><img src="assets/art/district-castle.jpg" alt="게임 상자 그림: 언덕 위의 성"><div class="box-title"><span class="serif">Citadel</span></div></div></div>
 <section class="paper book"><div class="book-head"><h1 class="serif">선술집 방명록</h1><p>가입 없이 이름만 적으면 바로 자리에 앉을 수 있습니다.</p></div>
 <label class="namef"><span class="lab">이름</span><input id="nickname" class="pen" maxlength="18" placeholder="여행자" value="${esc(prefs.name)}" autocomplete="off"></label>
@@ -2352,7 +2368,13 @@ ${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>�
         const el = e.target;
         if (el.id === 'nickname') { prefs.name = el.value; save(PREF, prefs); }
         else if (el.dataset.roleRank !== undefined) { const k = Number(el.dataset.roleRank), v = Number(el.value); if (k === 8) { settings.extra = v !== 0; if (v) settings.roleIds[8] = v; } else settings.roleIds[k] = v; prefs.settings = settingsFrom(settings); save(PREF, prefs); }
-        else if (el.dataset.district !== undefined) { const id = el.dataset.district; settings.districtIds = el.checked ? [...new Set([...settings.districtIds, id])] : settings.districtIds.filter(x => x !== id); render(); }
+        else if (el.dataset.district !== undefined) {
+            const id = el.dataset.district;
+            if (el.checked && settings.districtIds.length >= 14) { el.checked = false; syncChecks(); return; }
+            settings.districtIds = el.checked ? [...new Set([...settings.districtIds, id])] : settings.districtIds.filter(x => x !== id);
+            prefs.settings = settingsFrom(settings); save(PREF, prefs); snd();
+            syncChecks(); // 다시 그리지 않고 제자리에서만 바꾼다 (목록 스크롤이 맨 위로 튀지 않게)
+        }
         else if (el.id === 'volume') { prefs.volume = Number(el.value); save(PREF, prefs); snd(); }
     });
     root.addEventListener('click', e => {

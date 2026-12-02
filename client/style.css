@@ -129,6 +129,11 @@ button.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .chk:has(input:checked){background:rgba(200,40,27,.08)}
 .chk:has(input:checked) span{color:#8E1F14;font-weight:600}
 .chk i{font-style:normal;color:#8C7656;font-weight:400}
+.chk.locked{opacity:.45;cursor:not-allowed}
+.chk.locked:hover{background:none}
+.chk.locked span,.chk.locked i{color:#6E5B45}
+.chk input:disabled{cursor:not-allowed}
+#disthint{margin:6px 0 0}
 .go{display:flex;flex-direction:column;gap:10px;margin-top:6px}
 .go2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .foot{margin:0;font-size:13px;color:#6E5A43;text-align:center}
