@@ -76,7 +76,7 @@ var CitadelsUI;
     }
     function roleCard(r, o = {}) {
         const sz = o.size ?? 'md', tag = o.action ? 'button' : 'div';
-        return `<${tag} class="card face rc ${sz}${o.muted ? ' muted' : ''}${o.glow ? ' glow' : ''}${o.sel ? ' sel' : ''}" ${o.action ? `data-action="${o.action}" data-value="${r}"` : ''} title="${esc(C.rank(r) + '번 ' + C.roles[r][0] + ' · ' + C.roles[r][1])}"><span class="pic"><img src="${roleSrc(r)}" alt="" draggable="false" loading="lazy"></span><span class="seal" style="background:${seal(r)}">${C.rank(r)}</span><b class="nm">${C.roles[r][0]}</b>${sz === 'lg' || sz === 'md' ? `<small>${esc(C.roles[r][1])}</small>` : ''}${o.tag ? `<em class="tag">${o.tag}</em>` : ''}</${tag}>`;
+        return `<${tag} class="card face rc ${sz}${o.muted ? ' muted' : ''}${o.glow ? ' glow' : ''}${o.sel ? ' sel' : ''}${o.cls ? ' ' + o.cls : ''}" data-r="${r}" ${o.action ? `data-action="${o.action}" data-value="${r}"` : ''} title="${esc(C.rank(r) + '번 ' + C.roles[r][0] + ' · ' + C.roles[r][1])}"><span class="pic"><img src="${roleSrc(r)}" alt="" draggable="false" loading="lazy"></span><span class="seal" style="background:${seal(r)}">${C.rank(r)}</span><b class="nm">${C.roles[r][0]}</b>${sz === 'lg' || sz === 'md' ? `<small>${esc(C.roles[r][1])}</small>` : ''}${o.tag ? `<em class="tag">${o.tag}</em>` : ''}</${tag}>`;
     }
     const back = (kind = 'role', cls = '') => `<div class="back-${kind} ${cls}"></div>`;
     function btn(text, type, value, cls = '') { return `<button class="btn ${cls}" data-action="${type}" ${value === undefined ? '' : `data-value="${value}"`}>${text}</button>`; }
@@ -98,6 +98,7 @@ var CitadelsUI;
             else if (kind === 'build') { hiss(ctx, t0, .06 * v, .05, 'bandpass', 2000, .8); tone(ctx, t0 + .06, 150, .16 * v, .22, 'sine', 70); hiss(ctx, t0 + .06, .08 * v, .12, 'lowpass', 600); }
             else if (kind === 'destroy') { hiss(ctx, t0, .14 * v, .45, 'lowpass', 900); tone(ctx, t0, 120, .12 * v, .35, 'triangle', 45); for (let k = 1; k < 5; k++) hiss(ctx, t0 + k * .07 + Math.random() * .04, .05 * v, .06, 'bandpass', 700 + Math.random() * 900, 2); }
             else if (kind === 'crown') { [660, 880, 1320].forEach((f, k) => tone(ctx, t0 + k * .06, f, .04 * v, .7)); }
+            else if (kind === 'swoosh') { const n = noise(ctx), fl = ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.Q.value = 1.2; fl.frequency.setValueAtTime(3200, t0); fl.frequency.exponentialRampToValueAtTime(500, t0 + .32); n.connect(fl); env(ctx, fl, t0, .09 * v, .06, .28); n.start(t0); n.stop(t0 + .4); }
             else if (kind === 'knife') { hiss(ctx, t0, .06 * v, .18, 'highpass', 3500); tone(ctx, t0, 1800, .02 * v, .25, 'sine', 900); }
             else { tone(ctx, t0, 420, .04 * v, .06, 'sine', 300); }
         } catch { }
@@ -122,6 +123,32 @@ var CitadelsUI;
     }
     const coinEl = () => { const d = document.createElement('i'); d.className = 'coin fxc'; return d; };
     const backEl = (kind) => () => { const d = document.createElement('i'); d.className = `back-${kind} fxb`; return d; };
+    // 직업 공개: 가운데에서 카드가 뒤집혀 나타나고, 잠깐 머문 뒤 "쉬리릭" 그 사람 자리로 날아가 사라진다.
+    // 화면을 다시 그려도 끊기지 않도록 게임 화면 밖의 #fx 층에 그린다. 내려앉은 자리의 카드는 잠깐 금색으로 빛난다.
+    function showReveal(r, who) {
+        if (scene !== 'game' || !g) return;
+        const layer = fxLayer();
+        layer.querySelector('.rvx')?.remove();
+        const wrap = document.createElement('div');
+        wrap.className = 'rvx';
+        wrap.innerHTML = `<div class="rvbg"></div><div class="rvc">${roleCard(r, { size: 'lg', glow: true })}<p class="serif">${esc(g.players[who].name)} · ${C.rank(r)}번 ${C.roles[r][0]}</p></div>`;
+        layer.appendChild(wrap);
+        const bg = wrap.firstChild, box = wrap.lastChild;
+        const land = () => { wrap.remove(); root.querySelector(`[data-k="roles-${who}"] [data-r="${r}"]`)?.classList.add('justrev'); };
+        if (reduced()) { const a = wrap.animate([{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 1200, fill: 'both' }); a.onfinish = land; return; }
+        const to = rectOf(`roles-${who}`), br = box.getBoundingClientRect();
+        const dx = to ? to.left + to.width / 2 - (br.left + br.width / 2) : 0;
+        const dy = to ? to.top + to.height / 2 - (br.top + br.height / 2) : -window.innerHeight * .6;
+        bg.animate([{ opacity: 0 }, { opacity: 1, offset: .14 }, { opacity: 1, offset: .66 }, { opacity: 0, offset: .86 }, { opacity: 0 }], { duration: 1450, fill: 'both' });
+        const an = box.animate([
+            { transform: 'perspective(900px) rotateY(90deg) scale(.82)', opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)' },
+            { transform: 'perspective(900px) rotateY(0deg) scale(1)', opacity: 1, offset: .18 },
+            { transform: 'perspective(900px) rotateY(0deg) scale(1)', opacity: 1, offset: .66, easing: 'cubic-bezier(.6,0,.9,.5)' },
+            { transform: `translate(${dx}px, ${dy}px) scale(.16) rotate(-14deg)`, opacity: .15 }
+        ], { duration: 1450, fill: 'both' });
+        setTimeout(() => snd('swoosh'), 960);
+        an.onfinish = land; an.oncancel = () => wrap.remove();
+    }
     function animateStep(old, now, snap) {
         if (reduced() || scene !== 'game') return;
         const n = now.players.length;
@@ -219,8 +246,8 @@ var CitadelsUI;
         if (aiTimer !== null) clearTimeout(aiTimer);
         if (mode !== 'local' || !g || scene !== 'game' || paused || g.phase === 'finished' || modal) return;
         if (g.players[g.active].ai) {
-            const fresh = reveal && Date.now() - reveal.t < 1500;
-            aiTimer = window.setTimeout(() => { if (g && !paused && !modal) perform(C.ai(g), true); }, (fresh ? 1500 : g.phase === 'draft' || g.phase === 'discard' ? 380 : 620) * (prefs.speed ?? 1));
+            const fresh = reveal && Date.now() - reveal.t < 1400;
+            aiTimer = window.setTimeout(() => { if (g && !paused && !modal) perform(C.ai(g), true); }, (fresh ? 1400 : g.phase === 'draft' || g.phase === 'discard' ? 380 : 620) * (prefs.speed ?? 1));
         }
     }
     function tick() {
@@ -240,12 +267,13 @@ var CitadelsUI;
         selected = null; replacing = false; replaceIds.clear(); draftSel = null;
         if (a) logAction(old, a, g);
         render();
+        if (reveal && Date.now() - reveal.t < 50) { const t = reveal.t; setTimeout(() => { if (reveal && reveal.t === t) document.querySelectorAll('.card.justrev').forEach(e => e.classList.remove('justrev')); }, 2800); }
         try { animateStep(old, g, snap); } catch { }
         if (!a) return;
         const actor = old.players[old.active], name = a.type === 'build' || a.type === 'destroy' ? cardName(a.value, old, g) : '';
         if (['build', 'destroy', 'assassinate', 'steal', 'decorate'].includes(a.type) && a.value !== undefined) flash(a.type === 'build' ? `${actor.name} · ${name} 건설` : a.type === 'destroy' ? `${name} 파괴` : a.type === 'assassinate' ? `${C.roles[a.value][0]} 암살 지목` : a.type === 'steal' ? `${C.roles[a.value][0]} 도둑 표적` : '건물 장식', a.type === 'build' || a.type === 'destroy');
         if (a.type === 'assassinate' || a.type === 'steal') snd('knife');
-        if (g.role && g.role !== old.role && reveal && reveal.t > Date.now() - 50) snd('flip');
+        if (g.role && g.role !== old.role && reveal && reveal.t > Date.now() - 50) { snd('flip'); showReveal(reveal.r, reveal.who); }
     }
     function perform(a, auto = false) {
         if (!g || g.phase === 'finished' || paused) return;
@@ -443,10 +471,12 @@ ${roleCustom}${distCustom}${setupError ? `<p class="notice" role="alert">${esc(s
 <p class="foot">${ONLINE ? '친구와 할 때는 방을 만들고 코드나 링크를 보내세요' : '이 기기 안에서만 도는 혼자 연습판입니다'} · 엔진 0.6.2</p></section><div id="toast" class="toast fixed" ${toast ? '' : 'hidden'}>${esc(toast)}</div></div>`;
     }
     // ---------- table ----------
+    // 방금 공개된 직업 카드: 그 사람 자리에서 뒤집히고(0.7초) 잠깐 금색 테두리로 빛난다. 화면 가운데를 가리지 않는다.
+    const revCls = (i, r) => !reveal || reveal.who !== i || reveal.r !== r ? '' : Date.now() - reveal.t >= 1400 && Date.now() - reveal.t < 2800 ? 'justrev' : '';
     function plate(p, i, extra = '') { return `<span class="plate serif${g.active === i && g.phase !== 'finished' ? ' on' : ''}${i === ME ? ' you' : ''}">${esc(p.name)}</span>${g.crown === i ? CROWN(28) : ''}${extra}`; }
     function seatRoles(p, i) {
         if (g.phase === 'draft' || g.phase === 'discard') return p.roles.map((_, k) => back('role', 'mini' + (k ? ' tilt' : ''))).join('') || '<div class="slot mini"></div>';
-        return p.roles.map(r => p.revealed.includes(r) ? roleCard(r, { size: 'xs', tag: g.killed === r ? '암살' : '' }) : back('role', 'mini')).join('');
+        return p.roles.map(r => p.revealed.includes(r) ? roleCard(r, { size: 'xs', tag: g.killed === r ? '암살' : '', cls: revCls(i, r) }) : back('role', 'mini')).join('');
     }
     function opponent(i) {
         const p = g.players[i];
@@ -541,7 +571,7 @@ ${roleCustom}${distCustom}${setupError ? `<p class="notice" role="alert">${esc(s
         const s = g, p = s.players[ME], mine = s.active === ME && s.phase === 'action';
         const chosen = p.hand.find(c => c.uid === selected);
         const can = chosen && mine && !replacing && a.some(x => x.type === 'build' && x.value === chosen.uid);
-        const roles = p.roles.map(r => roleCard(r, { size: 'sm', tag: r === s.killed ? '암살됨' : p.revealed.includes(r) ? '공개' : '' })).join('') || back('role', 'ghost');
+        const roles = p.roles.map(r => roleCard(r, { size: 'sm', tag: r === s.killed ? '암살됨' : p.revealed.includes(r) ? '공개' : '', cls: revCls(ME, r) })).join('') || back('role', 'ghost');
         const detail = chosen ? `<div class="detail"><b class="serif">${C.defs[chosen.id].name}</b><span>${C.kinds[C.defs[chosen.id].kind]} 건물 · 비용 ${C.cost(p, chosen)} · ${C.value(chosen)}점</span>${C.defs[chosen.id].kind === 'unique' ? `<p>${esc(C.defs[chosen.id].desc)}</p>` : ''}${can ? btn(`건설하기 · 금화 ${C.cost(p, chosen)}`, 'build', chosen.uid, 'gold') : `<p class="warn">${whyNot(p, chosen)}</p>`}</div>` : '';
         const endBtn = mine && a.some(x => x.type === 'end') ? btn('턴 마치기', 'end', undefined, 'line') : '';
         return `<div class="seat"><div class="ohead">${plate(p, ME, s.settings.seconds ? `<span id="clock" class="clock"></span>` : '')}</div><div class="mine"><div class="myroles" data-k="roles-${ME}">${roles}</div><div class="purse" data-k="gold-${ME}">${coins(p.gold, 'tower')}<b>${p.gold}</b><small>금화</small></div></div>${mine ? `<p class="built">이번 턴 건설 ${s.built} / ${C.buildingLimit(s.role)}</p>` : ''}${detail}${endBtn}</div>`;
@@ -549,16 +579,15 @@ ${roleCustom}${distCustom}${setupError ? `<p class="notice" role="alert">${esc(s
     function table() {
         const s = g, p = s.players[ME], a = legalNow(), mine = s.active === ME && s.phase === 'action';
         const others = seatOrder().map(i => opponent(i)).join('');
-        const rv = reveal && Date.now() - reveal.t < 1600 ? `<div class="reveal" aria-live="polite"><div class="rv">${roleCard(reveal.r, { size: 'lg', glow: true })}<p class="serif">${esc(s.players[reveal.who].name)} · ${C.rank(reveal.r)}번 ${C.roles[reveal.r][0]}</p></div></div>` : '';
         return `<div class="wood game${mode === 'online' ? ' net' : ''}"><div class="felt table${paused ? ' paused' : ''}">
-<header class="bar"><span class="logo serif">Citadel</span><span class="chip">라운드 ${s.round}</span><span class="chip">목표 ${s.settings.goal}채</span><span class="msg">${esc(s.message)}</span>${mode === 'online' ? `<span class="chip net ${net?.status === 'open' ? 'ok' : 'bad'}">방 ${esc(net?.code ?? '')} · ${net?.status === 'open' ? '연결됨' : '다시 연결 중'}</span>` : ''}<nav>${btn('설명서', 'guide', undefined, 'tab')}${btn('설정', 'settings', undefined, 'tab')}${mode === 'local' ? btn(paused ? '계속' : '멈춤', 'pause', undefined, 'tab') : ''}${btn('나가기', 'leave', undefined, 'tab')}</nav></header>
+<header class="bar"><span class="logo serif">Citadel</span><span class="chip">라운드 ${s.round}</span><span class="chip">목표 ${s.settings.goal}채</span><span class="msg">${esc(s.message)}</span><span class="tslot"><span id="toast" class="toast" ${toast ? '' : 'hidden'}>${esc(toast)}</span></span>${mode === 'online' ? `<span class="chip net ${net?.status === 'open' ? 'ok' : 'bad'}">방 ${esc(net?.code ?? '')} · ${net?.status === 'open' ? '연결됨' : '다시 연결 중'}</span>` : ''}<nav>${btn('설명서', 'guide', undefined, 'tab')}${btn('설정', 'settings', undefined, 'tab')}${mode === 'local' ? btn(paused ? '계속' : '멈춤', 'pause', undefined, 'tab') : ''}${btn('나가기', 'leave', undefined, 'tab')}</nav></header>
 <div class="opps n${s.players.length - 1}">${others}</div>
 <div class="mid"><div class="stock"><div class="bank"><div class="tray" data-k="bank">${coins(8, 'heap')}</div><span>은행</span></div><div class="deck"><div class="dpile" data-k="deck"><i class="back-dist"></i><i class="back-dist"></i><i class="back-dist"></i></div><span>건물 덱 ${dc(s)}장</span></div></div>
 <div class="center" data-k="stage"><div class="tbar"><div id="timebar"></div></div>${track()}${stage(a)}</div>
 <div class="aside"><div class="out"><div class="outs">${s.faceup.map(r => roleCard(r, { size: 'xs', muted: true })).join('') || '<span class="empty">없음</span>'}</div><span>공개 제외</span></div><div class="out"><div class="outs">${back('role', 'mini tilt')}</div><span>비공개 제외</span></div>${log.length ? `<ol class="log" aria-label="최근 기록">${log.slice(0, 6).map(x => `<li><b>${esc(x.who)}</b> ${esc(x.t)}</li>`).join('')}</ol>` : ''}</div></div>
 <div class="me">${mySeat(a)}<div class="city${mine ? ' can' : ''}" id="drop-city"><span class="lab2">내 도시 ${C.citySize(p)} / ${s.settings.goal}${mine ? ' · 손패를 끌어 놓아도 됩니다' : ''}</span><div class="row" data-k="city-${ME}">${p.city.map(c => card(c, { size: 'sm' })).join('') || '<span class="empty big">아직 빈 땅입니다</span>'}</div></div>
 <div class="hand" data-k="hand-${ME}"><span class="lab2">내 손패 ${p.hand.length}장${replacing ? ' · 바꿀 카드를 고르세요' : ''}</span>${handFan(p, a, mine)}</div></div>
-<div id="toast" class="toast" ${toast ? '' : 'hidden'}>${esc(toast)}</div>${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>시계가 멈췄습니다.</p>' + btn('계속하기', 'pause', undefined, 'ink') + '</div>' : ''}${rv}</div></div>`;
+${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>시계가 멈췄습니다.</p>' + btn('계속하기', 'pause', undefined, 'ink') + '</div>' : ''}</div></div>`;
     }
     function result() {
         const sc = scoresNow(), w = sc.filter(x => x.place === 1), top = w[0], second = sc.find(x => x.place > 1);

@@ -246,7 +246,10 @@ button.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .fan .card{position:absolute;bottom:0;rotate:var(--r);translate:0 var(--y);transform-origin:50% 120%}
 .fan .card:hover{translate:0 calc(var(--y) - 14px);z-index:5}
 .fan .card.sel{translate:0 calc(var(--y) - 30px)!important;z-index:6}
-.toast{position:absolute;left:50%;top:42%;translate:-50% 0;background:rgba(28,19,13,.9);color:var(--gold);font:700 20px 'Gowun Batang',serif;padding:10px 22px;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.4);pointer-events:none;z-index:20;animation:pop .25s ease}
+.tslot{display:flex;align-items:center;min-height:30px}
+.toast{background:rgba(28,19,13,.85);color:var(--gold);font:700 15px 'Gowun Batang',serif;padding:4px 14px;border-radius:16px;box-shadow:0 0 0 1px rgba(244,210,122,.35);pointer-events:none;white-space:nowrap;animation:pop .25s ease}
+.toast[hidden]{display:none}
+.toast.fixed{position:fixed;left:50%;bottom:24px;translate:-50% 0;font-size:17px;padding:10px 20px;border-radius:8px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 @keyframes pop{from{opacity:0;scale:.9}}
 .reveal{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,14,10,.38);pointer-events:none;z-index:15;animation:fade 1.6s ease forwards}
 .rv{display:flex;flex-direction:column;align-items:center;gap:12px;animation:flip .55s ease}
@@ -300,7 +303,6 @@ button.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .hint{margin:0;font-size:13px;color:#5B4733;line-height:1.5}
 .btn.danger{background:#8E2F22;color:#FFF3E6;box-shadow:0 3px 0 #4E1810}
 .btn.danger:hover{background:#A3392A}
-.toast.fixed{position:fixed}
 .leave{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:6px 0 4px}
 .leave>div{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:8px;background:rgba(255,250,236,.55);box-shadow:inset 0 0 0 1px rgba(58,42,30,.18)}
 .leave b{font-size:16px}
@@ -387,6 +389,15 @@ button.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#8E2F22;color:#fff;font-style:normal;font-size:12px;margin-left:4px}
 @media (max-width:760px){.game.net{padding-bottom:76px}.home:has(.lobbyc){padding-bottom:84px}}
 @media (max-width:600px){.seats{grid-template-columns:1fr}.code{font-size:40px}.joinf{flex-direction:column}}
+.card.justrev{outline:3px solid var(--gold);outline-offset:2px;box-shadow:0 0 0 6px rgba(244,210,122,.28),0 10px 22px rgba(0,0,0,.45)!important;z-index:2}
+.card.flipin{animation:flipin .65s cubic-bezier(.3,.1,.3,1) both}
+@keyframes flipin{0%{transform:perspective(600px) rotateY(180deg) scale(1.15);filter:brightness(.55)}55%{filter:brightness(1.1)}100%{transform:none;filter:none}}
+.rvx{position:fixed;inset:0;z-index:47;pointer-events:none;display:grid;place-items:center}
+.rvbg{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(20,14,10,.62),rgba(20,14,10,.3) 70%)}
+.rvc{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;will-change:transform,opacity}
+.rvc .card.lg{width:170px;min-height:250px}
+.rvc .card.lg .pic{height:150px}
+.rvc p{margin:0;padding:6px 18px;border-radius:20px;background:rgba(28,19,13,.88);color:var(--cream);font-size:20px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.4)}
 /* ---------- narrow ---------- */
 @media (max-width:1180px){
  .me{grid-template-columns:220px minmax(0,1fr)}
@@ -409,6 +420,8 @@ button.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
  .game{padding:8px}
  .table{padding:12px 12px 0;border-radius:18px;min-height:calc(100dvh - 16px)}
  .bar nav{width:100%}
+ .tslot{flex-basis:100%;justify-content:center;order:5}
+ .toast{white-space:normal;text-align:center}
  .bar nav .btn{flex:1}
  .opps,.opps.n5,.opps.n6,.opps.n7{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .opps .opp,.opps.n5 .opp,.opps.n6 .opp,.opps.n7 .opp{background:rgba(20,14,10,.18);padding:6px}
