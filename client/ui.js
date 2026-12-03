@@ -9,6 +9,7 @@ var CitadelsUI;
     let prefs = { name: '', volume: 45, speed: 1, ...read(PREF) };
     let g = null, selected = null, replacing = false, replaceIds = new Set();
     let aiTimer = null, deadline = 0, clockKey = '', paused = false, pauseLeft = 0, playAcc = 0, playSince = 0, netBase = 0;
+    let td = null, lastTouch = 0; // 터치 끌어 놓기 상태
     let confirmAction = null, modal = '', soundCtx = null, toast = '', toastId = null, scene = 'home';
     let settings = { count: 4, goal: 8, goalMode: 'edition2016', seconds: 90, level: 'normal', extra: false, roleMode: 'classic', roleIds: [1, 2, 3, 4, 5, 6, 7, 8, 9], districtMode: 'classic', districtIds: [...C.classicUniqueIds], ...(read(PREF)?.settings ?? {}) };
     settings.districtIds = (settings.districtIds ?? []).filter(id => C.uniqueIds.includes(id));
@@ -715,7 +716,7 @@ ${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>�
 <section><h3 class="serif">특수 건물 30종</h3><p class="hint">한 판에 14종이 덱에 들어갑니다.${g ? ' <b>이번 판</b> 표시가 이번 덱에 든 건물입니다.' : ''} 비용 옆 숫자는 금화입니다.</p><div class="glist">${C.uniqueIds.map(id => { const d = C.defs[id]; return `<div class="gi wide${inDeck(id) ? ' now' : ''}"><img src="${distSrc(id)}" alt="" loading="lazy"><div><b class="serif">${esc(d.name)} <i>${d.cost}</i>${inDeck(id) ? ' <em>이번 판</em>' : ''}</b><p>${esc(d.desc)}</p></div></div>`; }).join('')}</div></section>`;
         }
         else body = `<section><h3 class="serif">테이블 보는 법</h3><ul><li><b>위쪽</b>은 상대 자리입니다. 이름표 옆에 금화와 손패 수, 아래에 직업 카드와 지은 건물이 놓입니다. 금색 이름표가 지금 차례인 사람입니다.</li><li><b>가운데 원판</b>은 직업 순서입니다. 금색 테두리가 지금 부르는 직업이고, 아래 작은 글씨에 공개한 사람, 암살·도둑 표적, 제외 여부가 적힙니다.</li><li><b>왼쪽</b>은 은행과 건물 덱, <b>오른쪽</b>은 이번 라운드에서 빠진 직업입니다.</li><li><b>아래쪽</b>은 내 자리입니다. 내 직업, 금화, 도시, 손패가 놓입니다.</li></ul></section>
-<section><h3 class="serif">하는 법</h3><ul><li><b>직업 고르기:</b> 가운데 펼쳐진 카드 중 하나를 누릅니다.</li><li><b>자원:</b> ‘은행에서 금화 2개’ 또는 ‘덱에서 2장 보고 1장’을 누릅니다.</li><li><b>건설:</b> 손패 카드를 눌러 고른 뒤 ‘건설하기’를 누르거나, 카드를 내 도시로 끌어다 놓습니다. 흐리게 보이는 카드는 지금 지을 수 없는 카드입니다.</li><li><b>능력:</b> 가운데 판의 버튼을 누릅니다. 되돌릴 수 없는 행동은 한 번 더 묻습니다.</li><li><b>턴 마치기:</b> 다 했으면 내 자리의 ‘턴 마치기’를 누릅니다.</li></ul></section>
+<section><h3 class="serif">하는 법</h3><ul><li><b>직업 고르기:</b> 가운데 펼쳐진 카드 중 하나를 누릅니다.</li><li><b>자원:</b> ‘은행에서 금화 2개’ 또는 ‘덱에서 2장 보고 1장’을 누릅니다.</li><li><b>건설:</b> 손패 카드를 눌러 고른 뒤 ‘건설하기’를 누르거나, 카드를 내 도시로 끌어다 놓습니다(휴대폰에서는 카드를 잠깐 누르고 있다가 끌어 놓습니다). 흐리게 보이는 카드는 지금 지을 수 없는 카드입니다.</li><li><b>능력:</b> 가운데 판의 버튼을 누릅니다. 되돌릴 수 없는 행동은 한 번 더 묻습니다.</li><li><b>턴 마치기:</b> 다 했으면 내 자리의 ‘턴 마치기’를 누릅니다.</li></ul></section>
 <section><h3 class="serif">시간과 저장</h3><ul><li>한 턴 시간을 정했다면 이름표 옆에 남은 시간이 나옵니다. 시간이 다 되면 AI가 대신 둡니다.</li><li>남은 시간이 10초가 되면 시간 막대가 빨갛게 바뀌고 ‘십, 구, 팔 … 일’ 음성이 나옵니다. 0초가 되면 ‘펑’ 소리와 함께 AI가 대신 둡니다. 그 전에 차례를 마치면 음성도 바로 멈춥니다. 음성은 설정에서 끌 수 있습니다.</li><li>‘멈춤’을 누르면 시계와 AI가 멈춥니다.</li><li>위쪽 막대의 초시계는 판을 시작한 뒤 흐른 시간입니다. 혼자 하는 판에서는 ‘멈춤’이나 ‘잠시 나가기’ 동안 함께 멈춥니다. 판이 끝나면 결과 화면에 전체 플레이 시간이 나옵니다.</li><li>판은 이 기기에 자동으로 저장됩니다. ‘나가기 → 잠시 나가기’ 뒤 방명록에서 이어서 할 수 있고, ‘종료’를 고르면 판이 끝나고 저장도 지워집니다.</li></ul></section>`;
         return `<h2 class="serif">설명서</h2><nav class="gtabs" role="tablist">${tabs.map(([k, l]) => `<button class="gt${guideTab === k ? ' on' : ''}" role="tab" aria-selected="${guideTab === k}" data-action="gtab" data-tab="${k}">${l}</button>`).join('')}</nav><div class="gbody">${body}</div>${btn('닫기', 'close', undefined, 'ink wide')}`;
     }
@@ -740,6 +741,7 @@ ${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>�
         if (scene === 'game') {
             updateClock();
             const drop = document.getElementById('drop-city');
+            if (td?.on) { root.querySelector(`[data-drag="${td.uid}"]`)?.classList.add('lifting'); tdHover(); }
             drop?.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('drop'); });
             drop?.addEventListener('dragleave', () => drop.classList.remove('drop'));
             drop?.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('drop'); const id = Number(e.dataTransfer?.getData('text/plain')); if (g && g.active === ME && legalNow().some(x => x.type === 'build' && x.value === id)) request({ type: 'build', value: id }); });
@@ -747,7 +749,72 @@ ${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>�
         window.scrollTo(0, y);
         schedule();
     }
-    root.addEventListener('dragstart', e => { const el = e.target.closest('[data-drag]'); if (el && e.dataTransfer) { e.dataTransfer.setData('text/plain', el.dataset.drag); e.dataTransfer.effectAllowed = 'move'; } });
+    root.addEventListener('dragstart', e => { const el = e.target.closest('[data-drag]'); if (td || Date.now() - lastTouch < 900) { e.preventDefault(); return; } if (el && e.dataTransfer) { e.dataTransfer.setData('text/plain', el.dataset.drag); e.dataTransfer.effectAllowed = 'move'; } });
+    // ---------- touch drag (휴대폰·태블릿) ----------
+    // 브라우저 기본 끌어 놓기는 터치에서 동작하지 않아 따로 만든다. 지을 수 있는 손패 카드를 잠깐(0.18초) 누르고 있으면
+    // 카드가 들어 올려지고, 그대로 끌어 내 도시에 놓으면 짓는다. 짧게 톡 누르면 예전처럼 카드 선택,
+    // 들어 올리기 전에 손가락이 먼저 움직이면 화면 스크롤로 본다. 화면 위·아래 끝으로 끌면 화면이 따라 움직인다.
+    const canBuild = (uid) => !!(g && g.active === ME && !paused && legalNow().some(x => x.type === 'build' && x.value === Number(uid)));
+    const dropCity = () => document.getElementById('drop-city');
+    function tdOver() { const el = document.elementFromPoint(td.x, td.y); const c = dropCity(); return !!(el && c && c.contains(el)); }
+    function tdHover() { if (!td?.on) return; const over = tdOver(); dropCity()?.classList.toggle('drop', over); td.ghost.classList.toggle('over', over); }
+    function tdStop() { if (!td) return; clearTimeout(td.timer); cancelAnimationFrame(td.raf); dropCity()?.classList.remove('drop'); const t = td; td = null; return t; }
+    function tdLift() {
+        if (!td) return;
+        const el = root.querySelector(`[data-drag="${td.uid}"]`);
+        if (!el || !canBuild(td.uid)) { tdStop(); return; }
+        const r = el.getBoundingClientRect(), gh = el.cloneNode(true);
+        gh.classList.add('fxg', 'dragghost'); gh.removeAttribute('data-action'); gh.removeAttribute('data-drag'); gh.removeAttribute('draggable');
+        Object.assign(gh.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+        fxLayer().appendChild(gh);
+        Object.assign(td, { on: true, ghost: gh, r });
+        el.classList.add('lifting');
+        try { navigator.vibrate?.(12); } catch { }
+        snd('card'); tdMove(); tdLoop();
+    }
+    function tdMove() { if (!td?.on) return; td.ghost.style.transform = `translate3d(${td.x - td.x0}px,${td.y - td.y0}px,0)`; tdHover(); }
+    function tdLoop() {
+        if (!td?.on) return;
+        const edge = 72, H = window.innerHeight;
+        const v = td.y < edge ? -Math.ceil((edge - td.y) / 4) : td.y > H - edge ? Math.ceil((td.y - (H - edge)) / 4) : 0;
+        if (v) { window.scrollBy(0, v); tdHover(); }
+        td.raf = requestAnimationFrame(tdLoop);
+    }
+    function tdBack(t) {
+        const gh = t.ghost, home = root.querySelector(`[data-drag="${t.uid}"]`), cur = home?.getBoundingClientRect();
+        gh.style.transition = 'transform .2s ease, opacity .2s ease';
+        gh.style.transform = cur ? `translate3d(${cur.left - t.r.left}px,${cur.top - t.r.top}px,0)` : gh.style.transform;
+        gh.style.opacity = cur ? '1' : '0'; gh.classList.remove('over');
+        setTimeout(() => { gh.remove(); root.querySelector(`[data-drag="${t.uid}"]`)?.classList.remove('lifting'); }, 210);
+    }
+    root.addEventListener('touchstart', e => {
+        lastTouch = Date.now();
+        if (td) { const t = tdStop(); if (t?.on) tdBack(t); return; }
+        if (e.touches.length !== 1) return;
+        const el = e.target.closest('[data-drag]'); if (!el) return;
+        const p0 = e.touches[0];
+        td = { uid: el.dataset.drag, x0: p0.clientX, y0: p0.clientY, x: p0.clientX, y: p0.clientY, on: false };
+        td.timer = setTimeout(tdLift, 180);
+    }, { passive: true });
+    document.addEventListener('touchmove', e => {
+        if (!td) return;
+        const p0 = e.touches[0]; if (!p0) return;
+        td.x = p0.clientX; td.y = p0.clientY;
+        if (!td.on) { if (Math.hypot(td.x - td.x0, td.y - td.y0) > 8) tdStop(); return; }
+        if (e.cancelable) e.preventDefault();
+        tdMove();
+    }, { passive: false });
+    document.addEventListener('touchend', e => {
+        lastTouch = Date.now();
+        if (!td) return;
+        if (!td.on) { tdStop(); return; }
+        if (e.cancelable) e.preventDefault(); // 끌어 놓은 뒤 카드 선택(클릭)이 따라 일어나지 않게
+        const over = tdOver(), t = tdStop();
+        if (over && canBuild(t.uid)) { t.ghost.remove(); root.querySelector(`[data-drag="${t.uid}"]`)?.classList.remove('lifting'); request({ type: 'build', value: Number(t.uid) }); }
+        else tdBack(t);
+    }, { passive: false });
+    document.addEventListener('touchcancel', () => { const t = tdStop(); if (t?.on) tdBack(t); });
+    root.addEventListener('contextmenu', e => { if (e.target.closest('[data-drag]') && Date.now() - lastTouch < 1500) e.preventDefault(); });
     root.addEventListener('submit', e => {
         e.preventDefault();
         if (e.target.id === 'joinform') { joinCode = document.getElementById('joincode')?.value ?? ''; joinRoom(joinCode); }

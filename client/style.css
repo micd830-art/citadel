@@ -371,6 +371,10 @@ button.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .fxc{position:fixed;width:26px;height:26px;margin:0}
 .fxb{position:fixed;width:34px;height:48px;border-width:1.5px;margin:0}
 .fxg{position:fixed!important;margin:0!important;z-index:46}
+[data-drag]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.card.lifting{opacity:.3}
+.dragghost{z-index:60;scale:1.08;rotate:-3deg;box-shadow:0 16px 30px rgba(0,0,0,.55);will-change:transform;transition:scale .15s,box-shadow .15s}
+.dragghost.over{scale:1.14;box-shadow:0 0 0 3px rgba(244,210,122,.9),0 18px 34px rgba(0,0,0,.55)}
 
 /* ---------- online ---------- */
 .online{display:flex;flex-direction:column;gap:10px;padding:12px 0 4px;border-top:1.5px dashed rgba(58,42,30,.3)}
