@@ -551,7 +551,7 @@ ${btn('방에서 나가기', 'netleave-ask', undefined, 'line')}${net.status !==
 <div class="row"><span class="lab">특수 건물</span><div class="chips">${[['classic', '기본 14'], ['random', '랜덤 14'], ['custom', '직접']].map(([v, l]) => opt('districtMode', v, l, s.districtMode === v)).join('')}</div></div>
 </div>
 ${roleCustom}${distCustom}${setupError ? `<p class="notice" role="alert">${esc(setupError)}</p>` : ''}
-<div class="go">${btn(ONLINE ? '혼자 AI와 하기' : '게임하기', 'start', undefined, 'ink big')}${ONLINE ? onlineHome() : ''}<div class="go2">${stored?.g && stored.g.phase !== 'finished' ? btn('하던 판 이어 하기', 'resume', undefined, 'line') : ''}${btn('규칙 설명서', 'guide', undefined, 'line')}</div></div>
+<div class="go">${btn(ONLINE ? '혼자 AI와 하기' : '게임하기', 'start', undefined, 'ink big')}${ONLINE ? onlineHome() : ''}<div class="go2">${stored?.g && stored.g.phase !== 'finished' ? btn('하던 판 이어 하기', 'resume', undefined, 'line') : ''}${btn('규칙 설명서', 'guide', undefined, 'line')}${btn('설정', 'settings', undefined, 'line')}</div></div>
 <p class="foot">${ONLINE ? '친구와 할 때는 방을 만들고 코드나 링크를 보내세요' : '이 기기 안에서만 도는 혼자 연습판입니다'} · 엔진 0.6.2</p></section><div id="toast" class="toast fixed" ${toast ? '' : 'hidden'}>${esc(toast)}</div></div>`;
     }
     // ---------- table ----------
