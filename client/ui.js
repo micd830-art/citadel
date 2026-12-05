@@ -9,6 +9,7 @@ var CitadelsUI;
     let prefs = { name: '', volume: 45, speed: 1, ...read(PREF) };
     let g = null, selected = null, replacing = false, replaceIds = new Set();
     let aiTimer = null, deadline = 0, clockKey = '', paused = false, pauseLeft = 0, playAcc = 0, playSince = 0, netBase = 0;
+    let lotto = false, lottoKey = ''; // 판 시작 왕관 추첨 연출 중
     let lastTouch = 0, touching = false; // 터치 기기에서는 끌어 놓기를 막는다
     // 카드 끌어 놓기는 마우스가 주 입력인 기기(PC)에서만 켠다. 휴대폰·태블릿에는 draggable 자체를 붙이지 않는다.
     const mouseDrag = () => { try { return window.matchMedia('(hover: hover) and (pointer: fine)').matches; } catch { return true; } };
@@ -304,7 +305,7 @@ var CitadelsUI;
     }
     function schedule() {
         if (aiTimer !== null) clearTimeout(aiTimer);
-        if (mode !== 'local' || !g || scene !== 'game' || paused || g.phase === 'finished' || modal) return;
+        if (mode !== 'local' || !g || scene !== 'game' || paused || g.phase === 'finished' || modal || lotto) return;
         if (g.players[g.active].ai) {
             const fresh = reveal && Date.now() - reveal.t < 1400;
             aiTimer = window.setTimeout(() => { if (g && !paused && !modal) perform(C.ai(g), true); }, (fresh ? 1400 : g.phase === 'draft' || g.phase === 'discard' ? 380 : 620) * (prefs.speed ?? 1));
@@ -407,6 +408,8 @@ var CitadelsUI;
         const a = old && m.last && m.last.v === g.version && old.version < g.version ? m.last.a : null;
         if (old) present(old, a, snap); else render();
         updateClock();
+        const key = `${m.room.code}:${Math.round(netBase / 4000)}`;
+        if (g.version === 0 && g.round === 1 && (m.room.elapsed ?? 0) < 3000 && lottoKey !== key) { lottoKey = key; crownLottery(); }
     }
     function fitLog() {
         const ol = document.getElementById('clog'); if (!ol) return;
@@ -516,6 +519,49 @@ ${btn('방에서 나가기', 'netleave-ask', undefined, 'line')}${net.status !==
         }
         log = [{ who: me ? '나' : name, t, r: old.role }, ...log].slice(0, 30);
     }
+    // ---------- 왕관 추첨 (판 시작) ----------
+    // 이름이 룰렛처럼 돌다가 첫 왕관 주인에서 멈추고 "○○ 당첨!!", 왕관이 그 사람 이름표 옆으로 날아간다.
+    // 왕관 주인은 엔진이 이미 무작위로 정했다(g.crown). 여기서는 그 결과를 보여 주기만 한다.
+    function crownLottery(done) {
+        document.querySelector('.lotto')?.remove();
+        const names = g.players.map(p => p.name), n = names.length, win = g.crown;
+        const el = document.createElement('div');
+        el.className = 'lotto'; el.setAttribute('role', 'status');
+        el.innerHTML = `<div class="lcard paper"><div class="lcrown">${CROWN(64)}</div><p class="lt">왕관 추첨</p><p class="ln serif"></p><p class="lsub">왕관을 받은 사람이 첫 라운드에 직업을 먼저 고릅니다</p></div>`;
+        document.body.appendChild(el); document.body.classList.add('lotto-on');
+        const ln = el.querySelector('.ln'), start = Math.floor(Math.random() * n);
+        const steps = Math.max(14, 2 * n + ((win - start + n) % n) + (n < 4 ? n * 3 : n));
+        const total = steps - ((start + steps - win) % n + n) % n;   // 마지막 칸이 당첨자가 되게
+        let k = 0;
+        const spin = () => {
+            const i = (start + k) % n; ln.textContent = names[i]; ln.classList.toggle('me', i === ME);
+            if (k >= total) return finish();
+            snd('tick'); k++;
+            const t = k / total; setTimeout(spin, 50 + 260 * t * t);
+        };
+        const finish = () => {
+            ln.textContent = `${names[win]} 당첨!!`; ln.classList.add('win'); el.classList.add('done'); snd('crown');
+            setTimeout(fly, 950);
+        };
+        const fly = () => {
+            const from = el.querySelector('.lcrown svg'), to = root.querySelector('svg.crown.held');
+            const a = from.getBoundingClientRect(), b = to?.getBoundingClientRect();
+            el.classList.add('out');
+            if (b && b.width) {
+                const c = from.cloneNode(true); c.classList.add('lfly');
+                Object.assign(c.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+                document.body.appendChild(c); from.style.visibility = 'hidden';
+                requestAnimationFrame(() => { c.style.transform = `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${b.width / a.width})`; });
+                setTimeout(() => { c.remove(); land(); }, 760);
+            } else setTimeout(land, 300);
+        };
+        const land = () => {
+            el.remove(); document.body.classList.remove('lotto-on'); lotto = false;
+            const t = root.querySelector('svg.crown.held'); t?.classList.add('pop'); setTimeout(() => t?.classList.remove('pop'), 700);
+            done?.();
+        };
+        spin();
+    }
     function newGame() {
         let n = document.getElementById('nickname')?.value.trim() || prefs.name || '여행자';
         n = n.slice(0, 18); prefs.name = n; prefs.settings = settingsFrom(settings); save(PREF, prefs);
@@ -523,7 +569,7 @@ ${btn('방에서 나가기', 'netleave-ask', undefined, 'line')}${net.status !==
         const extra = settings.roleMode === 'custom' && settings.count >= 4 && settings.count <= 7 ? settings.extra : false;
         try { g = C.create({ ...settings, extra, roleIds: [...settings.roleIds], districtIds: [...settings.districtIds], name: n, seed: entropy[0], entropy: Array.from(entropy) }); }
         catch (e) { setupError = e.message; render(); return; }
-        setupError = ''; scene = 'game'; paused = false; modal = ''; selected = null; reveal = null; log = []; draftSel = null; clockKey = ''; playAcc = 0; playSince = Date.now(); clock(true); remember(); render();
+        setupError = ''; scene = 'game'; paused = false; modal = ''; selected = null; reveal = null; log = []; draftSel = null; clockKey = ''; playAcc = 0; playSince = Date.now(); clock(true); remember(); lotto = true; render(); crownLottery(() => { clockKey = ''; clock(true); playSince = Date.now(); remember(); schedule(); });
     }
     // ---------- home ----------
     const opt = (key, v, label, on) => `<button class="opt${on ? ' on' : ''}" data-action="opt" data-key="${key}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
@@ -559,7 +605,7 @@ ${roleCustom}${distCustom}${setupError ? `<p class="notice" role="alert">${esc(s
     // ---------- table ----------
     // 방금 공개된 직업 카드: 그 사람 자리에서 뒤집히고(0.7초) 잠깐 금색 테두리로 빛난다. 화면 가운데를 가리지 않는다.
     const revCls = (i, r) => !reveal || reveal.who !== i || reveal.r !== r ? '' : Date.now() - reveal.t >= 1400 && Date.now() - reveal.t < 2800 ? 'justrev' : '';
-    function plate(p, i, extra = '') { return `<span class="plate serif${g.active === i && g.phase !== 'finished' ? ' on' : ''}${i === ME ? ' you' : ''}">${esc(p.name)}</span>${g.crown === i ? CROWN(28) : ''}${extra}`; }
+    function plate(p, i, extra = '') { return `<span class="plate serif${g.active === i && g.phase !== 'finished' ? ' on' : ''}${i === ME ? ' you' : ''}">${esc(p.name)}</span>${g.crown === i ? CROWN(28).replace('class="crown"', 'class="crown held"') : ''}${extra}`; }
     function seatRoles(p, i) {
         if (g.phase === 'draft' || g.phase === 'discard') return p.roles.map((_, k) => back('role', 'mini' + (k ? ' tilt' : ''))).join('') || '<div class="slot mini"></div>';
         return p.roles.map(r => p.revealed.includes(r) ? roleCard(r, { size: 'xs', tag: g.killed === r ? '암살' : '', cls: revCls(i, r) }) : back('role', 'mini')).join('');
@@ -671,7 +717,7 @@ ${roleCustom}${distCustom}${setupError ? `<p class="notice" role="alert">${esc(s
 <div class="mid"><div class="stock"><div class="bank"><div class="tray" data-k="bank">${coins(8, 'heap')}</div><span>은행</span></div><div class="deck"><div class="dpile" data-k="deck"><i class="back-dist"></i><i class="back-dist"></i><i class="back-dist"></i></div><span>건물 덱 ${dc(s)}장</span></div></div>
 <div class="center" data-k="stage"><div class="tbar"><div id="timebar"></div></div>${track()}${stage(a)}</div>
 <div class="aside"><div class="out"><div class="outs">${s.faceup.map(r => roleCard(r, { size: 'xs', muted: true })).join('') || '<span class="empty">없음</span>'}</div><span>공개 제외</span></div><div class="out"><div class="outs">${back('role', 'mini tilt')}</div><span>비공개 제외</span></div>${log.length ? `<ol class="log" aria-label="최근 기록">${log.slice(0, 6).map(x => `<li><b>${esc(x.who)}</b> ${esc(x.t)}</li>`).join('')}</ol>` : ''}</div></div>
-<div class="me">${mySeat(a)}<div class="city${mine ? ' can' : ''}" id="drop-city"><span class="lab2">내 도시 ${C.citySize(p)} / ${s.settings.goal}${mine ? '<span class="dndhint"> · 손패를 끌어 놓아도 됩니다</span>' : ''}</span><div class="row" data-k="city-${ME}">${p.city.map(c => card(c, { size: 'sm' })).join('') || '<span class="empty big">아직 빈 땅입니다</span>'}</div></div>
+<div class="me${g.active === ME && g.phase !== 'finished' ? ' active' : ''}">${mySeat(a)}<div class="city${mine ? ' can' : ''}" id="drop-city"><span class="lab2">내 도시 ${C.citySize(p)} / ${s.settings.goal}${mine ? '<span class="dndhint"> · 손패를 끌어 놓아도 됩니다</span>' : ''}</span><div class="row" data-k="city-${ME}">${p.city.map(c => card(c, { size: 'sm' })).join('') || '<span class="empty big">아직 빈 땅입니다</span>'}</div></div>
 <div class="hand" data-k="hand-${ME}"><span class="lab2">내 손패 ${p.hand.length}장${replacing ? ' · 바꿀 카드를 고르세요' : ''}</span>${handFan(p, a, mine)}</div></div>
 ${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>시계가 멈췄습니다.</p>' + btn('계속하기', 'pause', undefined, 'ink') + '</div>' : ''}${chatPanel()}</div></div>`;
     }
@@ -801,7 +847,7 @@ ${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>�
         if (t === 'rstart') { netSend({ t: 'start' }); return; }
         if (t === 'rmatch') { netSend({ t: 'rematch' }); return; }
         if (t === 'chat') { chatOpen = !chatOpen; unread = 0; if (chatOpen) netSend({ t: 'chatlog' }); renderChat(); if (chatOpen) document.getElementById('chatin')?.focus(); return; }
-        if (t === 'resume') {
+        if (t === 'resume') { lotto = false;
             const x = read(STORE);
             if (!x?.g) return;
             try {

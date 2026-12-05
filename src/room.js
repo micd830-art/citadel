@@ -5,6 +5,7 @@ import { viewFor, publicAction } from './view.js';
 
 const AI_NAMES = ['로빈', '엘리너', '오스카', '미라', '테오', '루나', '레오', '하나', '도윤', '세아'];
 const SECONDS = [0, 60, 90, 120, 180];
+const INTRO = 4600; // 판 시작 왕관 추첨 연출 시간(ms)
 const OFFLINE_GRACE = 45000;
 const SLICE_STEPS = 25;   // 어려움 AI 검색 한 조각의 모의 step 수 (무료 플랜 CPU 10ms 안쪽)
 const SLICE_GAP = 8;      // 조각 사이 간격(ms)
@@ -125,10 +126,11 @@ export class Room extends DurableObject {
     const r = this.room, g = r.g;
     if (r.status !== 'playing' || !g || g.phase === 'finished') { await this.ctx.storage.deleteAlarm(); return; }
     const key = `${g.round}:${g.role}:${g.draftIndex}:${g.active}:${g.phase === 'reaction' ? 'r' : ''}`;
-    if (key !== r.turnKey) { r.turnKey = key; r.deadline = r.settings.seconds ? Date.now() + r.settings.seconds * 1000 : 0; }
+    const from = r.introUntil && Date.now() < r.introUntil ? r.introUntil : Date.now();   // 판 시작 왕관 추첨 연출 동안은 시계와 AI가 기다린다
+    if (key !== r.turnKey) { r.turnKey = key; r.deadline = r.settings.seconds ? from + r.settings.seconds * 1000 : 0; }
     const s = r.seats[g.active];
     let at;
-    if (s.ai || s.left) { r.turnAt = r.turnAt && r.turnKeyAt === key ? r.turnAt : Date.now(); r.turnKeyAt = key; at = g.players[g.active].level === 'hard' && s.ai ? Date.now() + SLICE_GAP : r.turnAt + this.pace(g); }
+    if (s.ai || s.left) { r.turnAt = r.turnAt && r.turnKeyAt === key ? r.turnAt : from; r.turnKeyAt = key; at = g.players[g.active].level === 'hard' && s.ai ? Date.now() + SLICE_GAP : r.turnAt + this.pace(g); }
     else {
       const away = !this.online(g.active);
       if (away && !s.offAt) s.offAt = Date.now();
@@ -193,7 +195,7 @@ export class Room extends DurableObject {
     const entropy = new Uint32Array(8); crypto.getRandomValues(entropy);
     const g = C.create({ ...st, count: n, roleIds: [...st.roleIds], districtIds: [...st.districtIds], name: r.seats[0].name, seed: entropy[0], entropy: Array.from(entropy) });
     g.players.forEach((p, i) => { p.name = r.seats[i].name; p.ai = r.seats[i].ai; p.level = st.level; });
-    r.g = g; r.status = 'playing'; r.turnKey = ''; r.last = null; r.ended = ''; r.startedAt = Date.now(); r.endedAt = 0;
+    r.g = g; r.status = 'playing'; r.turnKey = ''; r.last = null; r.ended = ''; r.startedAt = Date.now(); r.endedAt = 0; r.introUntil = Date.now() + INTRO; r.turnAt = 0; r.turnKeyAt = "";
   }
 
   async webSocketMessage(ws, raw) {

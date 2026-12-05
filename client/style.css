@@ -161,7 +161,14 @@ button.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .opps.n5{grid-template-columns:repeat(5,minmax(0,1fr))}.opps.n6{grid-template-columns:repeat(6,minmax(0,1fr))}.opps.n7{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 .opps.n6 .ohead,.opps.n7 .ohead{flex-wrap:wrap;row-gap:4px}.opps.n6 .res,.opps.n7 .res{margin-left:0}.opps.n7 .plate{font-size:14px;padding:3px 9px}.opps.n6 .obody,.opps.n7 .obody{flex-direction:column;gap:6px}.opps.n7 .ocity{gap:3px}
 .opp{display:flex;flex-direction:column;gap:8px;padding:6px 8px 8px;border-radius:12px;transition:background .2s}
-.opp.active{background:rgba(244,210,122,.1);box-shadow:inset 0 0 0 1.5px rgba(244,210,122,.45)}
+.opp.active{background:rgba(255,226,110,.07);box-shadow:inset 0 0 0 1.5px #FFF3A8,inset 0 0 8px rgba(255,214,64,.55),0 0 6px rgba(255,214,64,.9),0 0 16px rgba(255,200,40,.45);animation:neon 2.4s ease-in-out infinite}
+@keyframes neon{50%{box-shadow:inset 0 0 0 1.5px #FFF3A8,inset 0 0 6px rgba(255,214,64,.4),0 0 4px rgba(255,214,64,.7),0 0 11px rgba(255,200,40,.3)}}
+.me{border-radius:14px;transition:box-shadow .2s,background .2s}
+.me{position:relative}
+.me.active{background:rgba(255,226,110,.04)}
+.me.active::after{content:'';position:absolute;inset:-9px;border-radius:18px;border:1.5px solid #FFF3A8;box-shadow:0 0 6px rgba(255,214,64,.9),0 0 16px rgba(255,200,40,.45),inset 0 0 8px rgba(255,214,64,.5);pointer-events:none;animation:neonfade 2.4s ease-in-out infinite}
+@keyframes neonfade{50%{opacity:.7}}
+@media (prefers-reduced-motion:reduce){.opp.active,.me.active::after{animation:none}}
 .res{margin-left:6px;display:flex;align-items:center;gap:5px;color:var(--cream);font-size:14px}
 .res b{font-weight:600;min-width:12px}
 .cfan{display:flex}
@@ -467,6 +474,7 @@ button.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
  .bar nav .btn{flex:1}
  .opps,.opps.n5,.opps.n6,.opps.n7{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .opps .opp,.opps.n5 .opp,.opps.n6 .opp,.opps.n7 .opp{background:rgba(20,14,10,.18);padding:6px}
+ .opps .opp.active{background:rgba(244,210,122,.14)}
  .opp .ohead{flex-wrap:wrap;row-gap:4px}.opp .res{margin-left:0}.opp .plate{font-size:14px;padding:3px 8px}
  .opp .obody{flex-direction:column;gap:6px}.ocity{gap:3px}
  .me{grid-template-columns:1fr;gap:10px}
@@ -488,3 +496,22 @@ button.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
  .home::before{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 판 시작 왕관 추첨 */
+.lotto{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(14,9,6,.55);animation:lfade .25s ease;transition:background .5s}
+.lotto.out{background:rgba(14,9,6,0)}
+.lotto.out .lcard{opacity:0;transform:scale(.94);transition:opacity .35s,transform .35s}
+.lcard{width:min(360px,86vw);padding:22px 22px 18px;text-align:center;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.lcrown{display:flex;justify-content:center;margin-bottom:4px}
+.lotto.done .lcrown svg{animation:lbounce .5s ease}
+.lt{margin:0;font-size:14px;letter-spacing:.12em;color:#8C7656}
+.ln{margin:6px 0 4px;min-height:1.3em;font-size:30px;font-weight:700;color:#2B1E14;word-break:keep-all}
+.ln.me{color:#8E1F14}
+.ln.win{color:#8E1F14;animation:lbounce .5s ease}
+.lsub{margin:0;font-size:12.5px;color:#7A6650}
+.lfly{position:fixed;z-index:95;margin:0;transform-origin:0 0;transition:transform .72s cubic-bezier(.45,.05,.3,1);filter:drop-shadow(0 6px 8px rgba(0,0,0,.5));pointer-events:none}
+.lotto-on svg.crown.held{visibility:hidden}
+svg.crown.pop{animation:lbounce .6s ease}
+@keyframes lfade{from{opacity:0}}
+@keyframes lbounce{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.lfly{transition-duration:.01s}.ln.win,.lotto.done .lcrown svg,svg.crown.pop{animation:none}}
