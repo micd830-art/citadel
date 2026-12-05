@@ -600,7 +600,7 @@ ${btn('방에서 나가기', 'netleave-ask', undefined, 'line')}${net.status !==
 </div>
 ${roleCustom}${distCustom}${setupError ? `<p class="notice" role="alert">${esc(setupError)}</p>` : ''}
 <div class="go">${btn(ONLINE ? '혼자 AI와 하기' : '게임하기', 'start', undefined, 'ink big')}${ONLINE ? onlineHome() : ''}<div class="go2">${stored?.g && stored.g.phase !== 'finished' ? btn('하던 판 이어 하기', 'resume', undefined, 'line') : ''}${btn('규칙 설명서', 'guide', undefined, 'line')}${btn('설정', 'settings', undefined, 'line')}</div></div>
-<p class="foot">${ONLINE ? '친구와 할 때는 방을 만들고 코드나 링크를 보내세요' : '이 기기 안에서만 도는 혼자 연습판입니다'} · 엔진 0.6.2</p></section><div id="toast" class="toast fixed" ${toast ? '' : 'hidden'}>${esc(toast)}</div></div>`;
+</section><div id="toast" class="toast fixed" ${toast ? '' : 'hidden'}>${esc(toast)}</div></div>`;
     }
     // ---------- table ----------
     // 방금 공개된 직업 카드: 그 사람 자리에서 뒤집히고(0.7초) 잠깐 금색 테두리로 빛난다. 화면 가운데를 가리지 않는다.
