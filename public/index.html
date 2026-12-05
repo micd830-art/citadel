@@ -1623,7 +1623,9 @@ var CitadelsUI;
     let prefs = { name: '', volume: 45, speed: 1, ...read(PREF) };
     let g = null, selected = null, replacing = false, replaceIds = new Set();
     let aiTimer = null, deadline = 0, clockKey = '', paused = false, pauseLeft = 0, playAcc = 0, playSince = 0, netBase = 0;
-    let lastTouch = 0; // 마지막 터치 시각 (터치 기기에서는 끌어 놓기를 막는다)
+    let lastTouch = 0, touching = false; // 터치 기기에서는 끌어 놓기를 막는다
+    // 카드 끌어 놓기는 마우스가 주 입력인 기기(PC)에서만 켠다. 휴대폰·태블릿에는 draggable 자체를 붙이지 않는다.
+    const mouseDrag = () => { try { return window.matchMedia('(hover: hover) and (pointer: fine)').matches; } catch { return true; } };
     let confirmAction = null, modal = '', soundCtx = null, toast = '', toastId = null, scene = 'home';
     let settings = { count: 4, goal: 8, goalMode: 'edition2016', seconds: 90, level: 'normal', extra: false, roleMode: 'classic', roleIds: [1, 2, 3, 4, 5, 6, 7, 8, 9], districtMode: 'classic', districtIds: [...C.classicUniqueIds], ...(read(PREF)?.settings ?? {}) };
     settings.districtIds = (settings.districtIds ?? []).filter(id => C.uniqueIds.includes(id));
@@ -1684,7 +1686,7 @@ var CitadelsUI;
     function card(c, o = {}) {
         const d = C.defs[c.id], v = C.value(c), sz = o.size ?? 'md';
         const attrs = o.action ? `data-action="${o.action}" data-value="${c.uid}"` : '';
-        const drag = o.drag ? `draggable="true" data-drag="${c.uid}"` : '';
+        const drag = o.drag && mouseDrag() ? `draggable="true" data-drag="${c.uid}"` : '';
         const tag = o.action ? 'button' : 'div';
         const top = c.id === 'statue' ? ' top' : '';
         return `<${tag} class="card face dc ${sz}${top}${o.selected ? ' sel' : ''}${o.muted ? ' muted' : ''}" style="--k:${KIND[d.kind]};${o.style ?? ''}" data-uid="${c.uid}" ${attrs} ${drag} title="${esc(d.name + ' · ' + C.kinds[d.kind] + ' · ' + v + '금화' + (d.kind === 'unique' ? ' · ' + d.desc : ''))}"><span class="pic fit" style="--bg:url(${distSrc(c.id)})"><img src="${distSrc(c.id)}" alt="" draggable="false" loading="lazy"></span>${sz === 'xs' ? `<span class="cost">${v}</span>` : coins(v, 'pips')}<b class="nm">${esc(d.name)}${c.art ? ' ✦' : ''}</b>${sz === 'xs' ? '' : `<small>${C.kinds[d.kind]} 건물</small>`}<i class="stripe"></i></${tag}>`;
@@ -2362,9 +2364,11 @@ ${paused ? '<div class="pausecard paper"><b class="serif">잠시 멈춤</b><p>�
         window.scrollTo(0, y);
         schedule();
     }
-    root.addEventListener('dragstart', e => { const el = e.target.closest('[data-drag]'); if (Date.now() - lastTouch < 900) { e.preventDefault(); return; } if (el && e.dataTransfer) { e.dataTransfer.setData('text/plain', el.dataset.drag); e.dataTransfer.effectAllowed = 'move'; } });
+    root.addEventListener('dragstart', e => { const el = e.target.closest('[data-drag]'); if (touching || Date.now() - lastTouch < 900) { e.preventDefault(); return; } if (el && e.dataTransfer) { e.dataTransfer.setData('text/plain', el.dataset.drag); e.dataTransfer.effectAllowed = 'move'; } });
     // 카드 끌어 놓기는 PC(마우스)에서만 쓴다. 휴대폰·태블릿에서 길게 눌러 생기는 브라우저 기본 끌기는 막는다.
-    root.addEventListener('touchstart', () => { lastTouch = Date.now(); }, { passive: true });
+    // 터치스크린 노트북처럼 마우스와 터치가 함께 있는 기기: 손가락이 닿아 있는 동안과 뗀 직후에는 끌기를 시작하지 않는다.
+    root.addEventListener('touchstart', () => { touching = true; lastTouch = Date.now(); }, { passive: true });
+    for (const ev of ['touchend', 'touchcancel']) document.addEventListener(ev, () => { touching = false; lastTouch = Date.now(); }, { passive: true });
     root.addEventListener('submit', e => {
         e.preventDefault();
         if (e.target.id === 'joinform') { joinCode = document.getElementById('joincode')?.value ?? ''; joinRoom(joinCode); }
